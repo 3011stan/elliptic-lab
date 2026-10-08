@@ -163,6 +163,7 @@ Registro só de acréscimo. Formato: `Dxx · data · decisão · porquê`.
   - **(v)** As GNNs supervisionadas e os embeddings são calculados sobre a união disjunta dos snapshots, o que é equivalente a processá-los separadamente.
 
   · Registro do que o código faz; nenhum desses pontos muda as hipóteses.
+- D11 · 2026-10-08 · Não-determinismo de GPU aceito, sem modo determinístico · A agregação por soma em CUDA (PyG) usa operações atômicas, então execuções repetidas diferem na ordem de ponto flutuante, mesmo na mesma máquina. A variação é tratada estatisticamente, como em GCPAL e HeteroGCL (5 seeds, média ± desvio; o HeteroGCL também usa t pareado): 5 seeds pareadas, Holm, IC95, d_z e regra de ≥ 4/5 seeds. A comparação adaptado − estático parte do mesmo encoder salvo, na mesma máquina (grupo e shard compartilhados). Cada célula registra GPU, torch e CUDA. No artigo, isso aparece como uma frase na seção de reprodutibilidade.
 
 ## 8. Estado
 
