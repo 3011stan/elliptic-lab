@@ -2,9 +2,11 @@
 # Toda mudança aqui exige uma nova decisão em SPEC.md §7.
 methods:
   # Downstream e seleção (todos os métodos).
-  threshold_grid: [0.3, 0.5, 0.7]
-  downstream_epochs: 100
-  downstream_patience: 10
+  # Threshold fixo em 0,5 como nas fontes (D12); a grade fica para manter o mesmo caminho de código.
+  threshold_grid: [0.5]
+  # Early stopping pela perda BCE de validação; refit pelo número de épocas da melhor (D12).
+  downstream_epochs: 1000
+  downstream_patience: 50
   mlp_hidden: [64, 128]
   mlp_lr: [0.001, 0.0003]
   mlp_wd: [0.00001, 0.0001]
@@ -31,7 +33,11 @@ methods:
   masking: functional_blocks
   representation: h_concat_x
   reverse_edges: false
-  gcpal_lambda: 0.5
+  # GCPAL: valores do artigo para o Elliptic (D12): λ = 0,1 (§5.4.1, Fig. 2a), k = 15 (Fig. 2c),
+  # batch de 128 (Fig. 3a); α = β = 0,1 (Fig. 3b) já em feature_drop/edge_drop; τ não informado.
+  gcpal_lambda: 0.1
+  gcpal_knn_k: 15
+  gcpal_batch: 128
   # Inspection-L (D06).
   dgi_epochs: 300
   dgi_lr: 0.0001

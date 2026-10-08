@@ -1,9 +1,13 @@
 """Peças compartilhadas do pré-treino contrastivo, todas vetorizadas e no device.
 
-- `DirectedGIN`: encoder GIN 2×128 com LayerNorm, `flow=source_to_target` (port do hgcl-elliptic).
-- `knn_edges`: K vizinhos mais próximos por cosseno dentro do snapshot (exclui o próprio nó).
+- `DirectedGIN`: encoder GIN 2×128, `flow=source_to_target`. Estilo `layernorm` (port do
+  hgcl-elliptic; TxGCL e GCPAL) ou `inspection_l` (Lo et al. 2022: MLP interno
+  Linear→BatchNorm→ReLU→Linear→ReLU, sem norma externa).
+- `knn_edges`: K vizinhos mais próximos dentro do snapshot (exclui o próprio nó), por cosseno
+  (TxGCL) ou produto escalar `top-k(XXᵀ)` (GCPAL, Eq. 4).
 - `positive_pairs`: pares positivos = próprio nó + vizinhos do grafo (+ KNN), formato (2, P).
-- `multi_positive_loss`: InfoNCE multi-positivo simétrica (soma dos positivos dentro do log).
+- `multi_positive_loss`: InfoNCE multi-positivo simétrica (soma dos positivos dentro do log);
+  `batched_multi_positive_loss` restringe os negativos a mini-batches de nós (GCPAL, B = 128).
 - Visões: estocástica (máscara de atributos + remoção de arestas) e de bloco
   (`functional_blocks`, `random_individual`, `random_groups`).
 
@@ -19,17 +23,27 @@ from torch_geometric.nn import GINConv
 
 
 class DirectedGIN(nn.Module):
-    def __init__(self, input_dim: int, hidden: int = 128, layers: int = 2) -> None:
+    def __init__(self, input_dim: int, hidden: int = 128, layers: int = 2, style: str = "layernorm") -> None:
         super().__init__()
+        if style not in ("layernorm", "inspection_l"):
+            raise ValueError(f"estilo de GIN desconhecido: {style}")
+        self.style = style
         self.convs = nn.ModuleList()
         self.norms = nn.ModuleList()
         for i in range(layers):
             width = input_dim if i == 0 else hidden
-            mlp = nn.Sequential(nn.Linear(width, hidden), nn.ReLU(), nn.Linear(hidden, hidden))
+            if style == "inspection_l":
+                mlp = nn.Sequential(nn.Linear(width, hidden), nn.BatchNorm1d(hidden), nn.ReLU(), nn.Linear(hidden, hidden), nn.ReLU())
+            else:
+                mlp = nn.Sequential(nn.Linear(width, hidden), nn.ReLU(), nn.Linear(hidden, hidden))
+                self.norms.append(nn.LayerNorm(hidden))
             self.convs.append(GINConv(mlp, train_eps=True, flow="source_to_target"))
-            self.norms.append(nn.LayerNorm(hidden))
 
     def forward(self, x: torch.Tensor, edge_index: torch.Tensor) -> torch.Tensor:
+        if self.style == "inspection_l":
+            for conv in self.convs:
+                x = conv(x, edge_index)
+            return x
         for conv, norm in zip(self.convs, self.norms):
             x = F.relu(norm(conv(x, edge_index)))
         return x
@@ -44,14 +58,22 @@ def with_reverse(edge_index: torch.Tensor) -> torch.Tensor:
 
 
 @torch.no_grad()
-def knn_edges(x: torch.Tensor, k: int) -> torch.Tensor:
-    """Arestas âncora→vizinho para os k mais similares por cosseno (formato (2, N·k))."""
+def knn_edges(x: torch.Tensor, k: int, metric: str = "cosine") -> torch.Tensor:
+    """Arestas âncora→vizinho para os k mais similares (formato (2, N·k)).
+
+    `metric`: "cosine" (TxGCL, D04) ou "dot" (GCPAL, A_KNN = top-k(XXᵀ)).
+    """
     n = x.shape[0]
     if k <= 0 or n < 2:
         return torch.empty((2, 0), dtype=torch.long, device=x.device)
     k = min(k, n - 1)
-    xn = F.normalize(x, dim=1)
-    sim = xn @ xn.T
+    if metric == "cosine":
+        xn = F.normalize(x, dim=1)
+        sim = xn @ xn.T
+    elif metric == "dot":
+        sim = x @ x.T
+    else:
+        raise ValueError(f"métrica de KNN desconhecida: {metric}")
     sim.fill_diagonal_(float("-inf"))
     neighbors = sim.topk(k, dim=1).indices
     anchors = torch.arange(n, device=x.device).repeat_interleave(k)
@@ -90,6 +112,30 @@ def _directional(anchor: torch.Tensor, target: torch.Tensor, mask: torch.Tensor,
 
 def multi_positive_loss(left: torch.Tensor, right: torch.Tensor, mask: torch.Tensor, *, tau: float) -> torch.Tensor:
     return 0.5 * (_directional(left, right, mask, tau) + _directional(right, left, mask, tau))
+
+
+def batched_multi_positive_loss(left: torch.Tensor, right: torch.Tensor, mask: torch.Tensor, *, tau: float,
+                                batch: int, seed: int) -> torch.Tensor:
+    """InfoNCE com negativos só dentro de mini-batches aleatórios de `batch` nós (GCPAL, Eq. 7).
+
+    O encoder roda no snapshot inteiro; a perda é a média ponderada dos mini-batches, num único
+    passo do otimizador por snapshot. Cada âncora mantém ao menos o próprio nó como positivo.
+    """
+    n = left.shape[0]
+    order = torch.randperm(n, generator=_generator(seed)).to(left.device)
+    total, count = left.new_zeros(()), 0
+    for start in range(0, n, batch):
+        idx = order[start:start + batch]
+        if idx.numel() < 2:
+            continue
+        sub = mask[idx][:, idx]
+        if not (~sub).any():
+            continue
+        total = total + multi_positive_loss(left[idx], right[idx], sub, tau=tau) * idx.numel()
+        count += idx.numel()
+    if count == 0:
+        raise ValueError("nenhum mini-batch válido no snapshot")
+    return total / count
 
 
 def _generator(seed: int) -> torch.Generator:

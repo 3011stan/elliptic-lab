@@ -66,8 +66,8 @@ treinam snapshot por snapshot.
 | `random_forest` | — | RF(X), 300 árvores | Tabular forte (Maganti 2026: F1 0,82 em AF) |
 | `xgboost` | — | XGB(X), 500 árvores | Tabular forte |
 | `gcn`, `graphsage`, `gin` | — | supervisionado de ponta a ponta | O grafo sem pré-treino ajuda? |
-| `inspection_l_dgi` | DGI | RF(H‖X), 100 árvores | SSL clássico (Lo 2022) |
-| `gcpal` | GCL com 3 visões (2 estocásticas + visão KNN) | MLP(H‖X) | SSL de referência (Lu & Wang 2024) |
+| `inspection_l_dgi` | DGI, GIN com BatchNorm no MLP interno | RF(H‖X), 100 árvores | SSL clássico (Lo 2022) |
+| `gcpal` | GCL com 3 visões (2 estocásticas + visão KNN top-k(XXᵀ), k = 15), λ = 0,1, negativos em mini-batches de 128 | MLP(H‖X) | SSL de referência (Lu & Wang 2024) |
 | **`s003_txgcl`** | GCL com 2 visões (estocástica + bloco funcional) | MLP(H‖X), encoder congelado | Método proposto |
 
 Detalhes do pré-treino do TxGCL:
@@ -119,8 +119,17 @@ nas 5 seeds e Holm aplicado separadamente para F1 e para MCC:
 **Regra para afirmar "superior":** IC95 > 0, p de Holm < 0,05, direção positiva
 em pelo menos 4 de 5 seeds e nenhuma piora na outra métrica primária.
 
-**As H3, H4 e H5 são secundárias.** Usam o mesmo teste, com Holm dentro de cada
-família, e são reportadas como evidência de apoio.
+**Secundárias.** Usam o mesmo teste, com Holm dentro de cada família e métrica, e são
+reportadas como evidência de apoio:
+- **H1:** txgcl − cada baseline restante (mlp_x, xgboost, gcn, graphsage, gin,
+  inspection_l_dgi), em 1% e 5%. RF e GCPAL já estão nas primárias.
+- **H3:** txgcl − `random_individual` e − `random_groups`. As ablações de componente
+  (`no_knn`, `no_edge_dropout`) formam uma família própria.
+- **H4:** adaptado − estático, em F1 total, 35–42 e 43–49.
+- **H5:** Δ(txgcl) − Δ(mlp_x) da queda de recall e de F1 sob cada perturbação, por
+  fração e conjunto de atributos. Positivo = H‖X degrada menos que X-only.
+
+**Threshold:** fixo em 0,5 para todos os métodos (D12).
 
 ## 6. Invariantes
 
@@ -164,6 +173,16 @@ Registro só de acréscimo. Formato: `Dxx · data · decisão · porquê`.
 
   · Registro do que o código faz; nenhum desses pontos muda as hipóteses.
 - D11 · 2026-10-08 · Não-determinismo de GPU aceito, sem modo determinístico · A agregação por soma em CUDA (PyG) usa operações atômicas, então execuções repetidas diferem na ordem de ponto flutuante, mesmo na mesma máquina. A variação é tratada estatisticamente, como em GCPAL e HeteroGCL (5 seeds, média ± desvio; o HeteroGCL também usa t pareado): 5 seeds pareadas, Holm, IC95, d_z e regra de ≥ 4/5 seeds. A comparação adaptado − estático parte do mesmo encoder salvo, na mesma máquina (grupo e shard compartilhados). Cada célula registra GPU, torch e CUDA. No artigo, isso aparece como uma frase na seção de reprodutibilidade.
+- D12 · 2026-10-08 · Revisão de fidelidade antes da execução (pente fino contra o NotebookLM). Nenhuma célula tinha rodado; o plano `s003-run-001` fica obsoleto:
+  - **(i) Downstream MLP.** O early stopping passa a usar a perda BCE de validação, até 1000 épocas com paciência 50 (a paciência do GCPAL, §5.1.4). O refit usa o número de épocas da melhor época. Antes, o early stopping usava o F1 de validação, que é quantizado (7 ilícitas na validação em 1%), e o refit rodava 100 épocas fixas. Em 100%, o MLP estava subtreinado: F1 de validação de 0,83 em 100 épocas contra 0,935 em 2000.
+  - **(ii) Visão KNN do GCPAL.** Cada nó passa a agregar dos seus k vizinhos (A_KNN·X, Eq. 4). Antes, a visão estava transposta.
+  - **(iii) Valores do GCPAL do artigo para o Elliptic:** λ = 0,1 (§5.4.1, Fig. 2a), k = 15 (Fig. 2c), mini-batch de 128 para os negativos (Fig. 3a) e α = β = 0,1 (Fig. 3b, já em uso). A visão KNN usa produto escalar `top-k(XXᵀ)` sobre o X de entrada (z-score). O τ não é informado para o Elliptic e fica em 0,2. **Substitui, só para o GCPAL, o K = 10 por cosseno do D04 e o λ = 0,5 do D05.** O TxGCL continua com 10 KNN por cosseno. Implementação: o encoder roda no snapshot inteiro e a perda é a média dos mini-batches, com um passo do otimizador por snapshot (o mesmo custo de antes).
+  - **(iv) Inspection-L:** GIN de 2 camadas com MLP interno `Linear → BatchNorm → ReLU → Linear → ReLU` (§4.1, Fig. 2), no lugar da LayerNorm externa.
+  - **(v) Threshold fixo em 0,5** para todos os métodos, como nas fontes, que não ajustam o threshold. Na validação de 1%, com 7 ilícitas, a escolha era só ruído.
+  - **(vi) Adaptação:** as sementes das visões continuam a contagem de épocas entre os passos t, em vez de repetir as mesmas perturbações.
+  - **(vii) Relatório:** H1 contra todos os baselines; H5 com teste pareado e Holm; H3 separada das ablações de componente (§5).
+
+  · Correções de modelagem e de fidelidade às fontes. As hipóteses e a matriz (290 células) não mudam.
 
 ## 8. Estado
 
@@ -173,8 +192,10 @@ Registro só de acréscimo. Formato: `Dxx · data · decisão · porquê`.
 - [x] R3 tabulares e GNNs supervisionadas
 - [x] R4 DGI, GCPAL, TxGCL, adaptação, robustez; evaluate e report (teste e2e sintético com 290 células)
 - [x] Smoke local em CPU, com os 16 tipos de célula sem erro
-- [ ] Smoke em GPU no lab, com projeção de duração por família
-- [ ] Plan (290 células) e aprovação
+- [x] Smoke em GPU no lab-a (2026-10-08), com projeção de duração por família
+- [x] Revisão de fidelidade (D12)
+- [ ] Smoke no lab-a com o código corrigido (recalibrar os custos)
+- [ ] Plan `s003-run-002` (290 células) e aprovação
 - [ ] Run
 - [ ] Evaluate (unseal único) e robustez
 - [ ] Report

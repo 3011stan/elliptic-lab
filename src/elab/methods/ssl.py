@@ -2,10 +2,14 @@
 
 - TxGCL (proposto): 2 visões (estocástica + bloco funcional), positivos D04, encoder congelado,
   MLP sobre H‖X (ou só H em `representation=h_only`).
-- GCPAL (D05): 3 visões (2 estocásticas + visão KNN), L = λ·L(G′,G″) + (1−λ)·L(G″,G_KNN),
-  mesmos positivos do TxGCL, MLP sobre H‖X.
-- Inspection-L (D06): DGI com corrupção por permutação de linhas, encoder compartilhado e
-  treinado em sequência snapshot a snapshot, RF sobre H‖X.
+- GCPAL (D05, D12): 3 visões (2 estocásticas + visão KNN), L = λ·L(G′,G″) + (1−λ)·L(G″,G_KNN),
+  valores do artigo para o Elliptic (λ = 0,1; k = 15 por top-k(XXᵀ); negativos em mini-batches
+  de 128). Na visão KNN cada nó agrega dos seus k vizinhos (A_KNN). MLP sobre H‖X.
+- Inspection-L (D06, D12): DGI com corrupção por permutação de linhas, GIN no estilo do artigo
+  (BatchNorm no MLP interno), encoder compartilhado e treinado em sequência, RF sobre H‖X.
+
+Continuação (adaptação, D07): `state["epochs_done"]` faz as sementes das visões continuarem a
+contagem de épocas, em vez de repetir as mesmas perturbações a cada passo t.
 
 `pretrain` recebe a lista de snapshots a usar (1–34 no benchmark; 1..t na adaptação) e pode
 partir de um `state` anterior. Nunca recebe rótulos.
@@ -21,7 +25,7 @@ from sklearn.ensemble import RandomForestClassifier
 from elab.data.prepare import Snapshot
 from elab.methods.base import Ctx, Fitted, Task, to_numpy, union
 from elab.methods.contrastive import (
-    DirectedGIN, block_columns, block_view, diagnostics, knn_edges, multi_positive_loss,
+    DirectedGIN, batched_multi_positive_loss, block_columns, block_view, diagnostics, knn_edges, multi_positive_loss,
     positive_mask, positive_pairs, projector, stochastic_view, with_reverse,
 )
 from elab.methods.downstream import fit_mlp, mlp_scores, select_threshold
@@ -35,6 +39,8 @@ class _Contrastive:
     """Base de TxGCL e GCPAL."""
     name = ""
     spec_keys: tuple[str, ...] = ()
+    knn_key = "knn_k"        # chave do config com o K do KNN (positivos e, no GCPAL, a visão)
+    knn_metric = "cosine"
 
     def pretrain_spec(self, cfg):
         return {k: cfg[k] for k in self.spec_keys} | {"method": self.name}
@@ -55,7 +61,7 @@ class _Contrastive:
         for s in snapshots:
             if s.num_nodes < 2:
                 continue
-            knn = knn_edges(s.x, ctx.req("knn_k"))
+            knn = knn_edges(s.x, ctx.req(self.knn_key), self.knn_metric)
             pairs = positive_pairs(s.num_nodes, s.edge_index, knn, neighbors=ctx.req("positive_neighbors"))
             prepared.append((s, self._encoder_edges(s, ctx), knn, pairs))
         return prepared
@@ -70,7 +76,8 @@ class _Contrastive:
             optimizer.load_state_dict(state["optimizer"])
         inputs = self._snapshot_inputs(snapshots, ctx)
         losses = []
-        for epoch in range(epochs):
+        start = state.get("epochs_done", 0) if state is not None else 0
+        for epoch in range(start, start + epochs):
             total = 0.0
             for s, edges, knn, pairs in inputs:
                 optimizer.zero_grad(set_to_none=True)
@@ -81,7 +88,7 @@ class _Contrastive:
             losses.append(total / max(1, len(inputs)))
         return {"encoder": {k: v.detach().cpu() for k, v in enc.state_dict().items()},
                 "projector": {k: v.detach().cpu() for k, v in proj.state_dict().items()},
-                "optimizer": optimizer.state_dict(), "losses": losses}
+                "optimizer": optimizer.state_dict(), "losses": losses, "epochs_done": start + epochs}
 
     @torch.no_grad()
     def embed(self, state, snapshots, task: Task, ctx: Ctx) -> torch.Tensor:
@@ -123,27 +130,32 @@ class TxGCL(_Contrastive):
 
 class GCPAL(_Contrastive):
     name = "gcpal"
-    spec_keys = ("ssl_epochs", "ssl_lr", "ssl_wd", "tau", "feature_drop", "edge_drop", "knn_k",
-                 "positive_neighbors", "gcpal_lambda", "reverse_edges", "feature_set")
+    spec_keys = ("ssl_epochs", "ssl_lr", "ssl_wd", "tau", "feature_drop", "edge_drop", "gcpal_knn_k",
+                 "gcpal_batch", "positive_neighbors", "gcpal_lambda", "reverse_edges", "feature_set")
+    knn_key = "gcpal_knn_k"
+    knn_metric = "dot"
 
     def _loss(self, enc, proj, s, edges, knn, mask, epoch, task, ctx):
         fd, ed = ctx.req("feature_drop"), ctx.req("edge_drop")
         x1, e1 = stochastic_view(s.x, edges, seed=_view_seed(ctx, epoch, s.step), feature_drop=fd, edge_drop=ed)
         x2, e2 = stochastic_view(s.x, edges, seed=_view_seed(ctx, epoch, s.step, 2), feature_drop=fd, edge_drop=ed)
-        z1, z2, z3 = proj(enc(x1, e1)), proj(enc(x2, e2)), proj(enc(s.x, knn))
-        lam, tau = ctx.req("gcpal_lambda"), ctx.req("tau")
-        return lam * multi_positive_loss(z1, z2, mask, tau=tau) + (1 - lam) * multi_positive_loss(z2, z3, mask, tau=tau)
+        # knn é âncora→vizinho; invertido, cada nó agrega dos seus k vizinhos (A_KNN·X).
+        z1, z2, z3 = proj(enc(x1, e1)), proj(enc(x2, e2)), proj(enc(s.x, knn.flip(0)))
+        lam, tau, batch = ctx.req("gcpal_lambda"), ctx.req("tau"), ctx.req("gcpal_batch")
+        seed = _view_seed(ctx, epoch, s.step, 3)
+        return (lam * batched_multi_positive_loss(z1, z2, mask, tau=tau, batch=batch, seed=seed)
+                + (1 - lam) * batched_multi_positive_loss(z2, z3, mask, tau=tau, batch=batch, seed=seed))
 
 
 class InspectionL:
     name = "inspection_l_dgi"
 
     def pretrain_spec(self, cfg):
-        return {k: cfg[k] for k in ("dgi_epochs", "dgi_lr", "feature_set")} | {"method": self.name}
+        return {k: cfg[k] for k in ("dgi_epochs", "dgi_lr", "feature_set")} | {"method": self.name, "gin": "inspection_l"}
 
     def _modules(self, input_dim, ctx, state):
         torch.manual_seed(ctx.seed)
-        enc = DirectedGIN(input_dim).to(ctx.device)
+        enc = DirectedGIN(input_dim, style="inspection_l").to(ctx.device)
         disc = nn.Bilinear(128, 128, 1).to(ctx.device)
         if state is not None:
             enc.load_state_dict(state["encoder"])
@@ -159,6 +171,7 @@ class InspectionL:
         for s in snapshots:  # sequencial, encoder compartilhado (Lo et al. 2022)
             if s.num_nodes < 2:
                 continue
+            enc.train()
             for _ in range(epochs):
                 optimizer.zero_grad(set_to_none=True)
                 pos = enc(s.x, s.edge_index)

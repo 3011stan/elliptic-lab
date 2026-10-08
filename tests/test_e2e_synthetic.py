@@ -40,6 +40,12 @@ def test_full_pipeline(tmp_path):
     report(run_dir, cfg)
     data = json.loads((run_dir / "report.json").read_text())
     assert len(data["primary"]) == 12  # 3 comparações × 2 frações × 2 métricas
-    assert {"H3_ablation", "H4_adaptation", "H5_robustness", "reverse_edges", "representation"} <= set(data["secondary"])
+    assert {"H1_baselines", "H3_masking", "components", "H4_adaptation", "H5_robustness", "H5_summary",
+            "reverse_edges", "representation"} <= set(data["secondary"])
+    sec = data["secondary"]
+    assert len(sec["H1_baselines"]) == 6 * 2 * 2 and len(sec["H3_masking"]) == 2 * 2 and len(sec["components"]) == 2 * 2
+    # H5: dust k∈{1,2,3} em x182 e x110 + ruído σ∈{0,1;0,5;1,0} só em x182, × 2 frações, × 2 métricas
+    assert len(sec["H5_robustness"]) == (3 + 3 + 3) * 2 * 2
+    assert all("p_holm" in r for r in sec["H5_robustness"])
     with pytest.raises(Exception):
         evaluate(run_dir, str(prep_dir), cfg, prepared)

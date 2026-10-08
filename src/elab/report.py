@@ -4,7 +4,13 @@ Primárias (Holm por métrica, 6 comparações): em 1% e 5%,
   P1 txgcl − gcpal (x182) · P2 txgcl − random_forest (x182) · P3 ΔH_txgcl(x110) − ΔH_txgcl(x182),
   com ΔH = métrica(txgcl) − métrica(mlp_x), mesmos atributos e seed.
 "Superior": IC95 > 0, p_Holm < 0,05, ≥ 4/5 seeds positivas e nenhuma piora na outra métrica.
-Secundárias (H3, H4, H5, reverse, representation) com Holm dentro de cada família.
+Secundárias, com Holm dentro de cada família e por métrica:
+  H1 txgcl − cada baseline restante (mlp_x, xgboost, gcn, graphsage, gin, inspection_l_dgi), 1% e 5%;
+  H3 txgcl − mascaramento aleatório (random_individual, random_groups);
+  componentes (no_knn, no_edge_dropout), reverse_edges, representation;
+  H4 adaptado − estático (F1 total, 35–42 e 43–49);
+  H5 queda sob perturbação: Δ(txgcl) − Δ(mlp_x), H‖X vs X-only com o mesmo classificador,
+     por perturbação, fração e conjunto de atributos (positivo = txgcl degrada menos).
 """
 
 from __future__ import annotations
@@ -77,9 +83,15 @@ def report(run_dir: Path, cfg: dict) -> str:
 
     sec = out["secondary"]
     for metric in METRICS:
-        sec.setdefault("H3_ablation", []).extend(_family(df, [
+        sec.setdefault("H1_baselines", []).extend(_family(df, [
+            (f"txgcl−{other} @{fr:g}", tx("main", "x182", fr), base(other, fr))
+            for fr in (0.01, 0.05) for other in ("mlp_x", "xgboost", "gcn", "graphsage", "gin", "inspection_l_dgi")], metric))
+        sec.setdefault("H3_masking", []).extend(_family(df, [
             (f"txgcl−{v}", tx("main", "x182", 0.01), tx("ablation", "x182", 0.01, v))
-            for v in ("no_knn", "no_edge_dropout", "random_individual", "random_groups")], metric))
+            for v in ("random_individual", "random_groups")], metric))
+        sec.setdefault("components", []).extend(_family(df, [
+            (f"txgcl−{v}", tx("main", "x182", 0.01), tx("ablation", "x182", 0.01, v))
+            for v in ("no_knn", "no_edge_dropout")], metric))
         sec.setdefault("reverse_edges", []).extend(_family(df, [("reverse−txgcl", tx("reverse_edges", "x182", 0.01, "reverse_edges"), tx("main", "x182", 0.01))], metric))
         sec.setdefault("representation", []).extend(_family(df, [
             ("h_only−mlp_x", tx("representation", "x182", 0.01, "h_only"), base("mlp_x", 0.01)),
@@ -94,11 +106,26 @@ def report(run_dir: Path, cfg: dict) -> str:
 
     rob_path = run_dir / "evaluation" / "robustness.csv"
     if rob_path.exists():
-        rob = pl.read_csv(rob_path).join(df.select("cell", "family", "method", "features", "fraction", "seed"), on="cell")
-        sec["H5_robustness"] = (rob.group_by("method", "features", "fraction", "perturbation")
-                                .agg(pl.col("delta_recall").mean().alias("delta_recall_mean"), pl.col("delta_recall").std().alias("delta_recall_sd"),
-                                     pl.col("delta_f1").mean().alias("delta_f1_mean"))
-                                .sort("perturbation", "fraction", "method").to_dicts())
+        rob = pl.read_csv(rob_path).join(df.select("cell", "family", "method", "variant", "features", "fraction", "seed"), on="cell")
+        sec["H5_summary"] = (rob.group_by("method", "features", "fraction", "perturbation")
+                             .agg(pl.col("delta_recall").mean().alias("delta_recall_mean"), pl.col("delta_recall").std().alias("delta_recall_sd"),
+                                  pl.col("delta_f1").mean().alias("delta_f1_mean"))
+                             .sort("perturbation", "fraction", "method").to_dicts())
+        for metric in ("delta_recall", "delta_f1"):
+            rows = []
+            for (features, fraction, perturbation), _ in sorted(rob.group_by("features", "fraction", "perturbation"), key=lambda g: g[0]):
+                fam = "main" if features == "x182" else "features"
+                pick = lambda method: (rob.filter((pl.col("family") == fam) & (pl.col("method") == method) & (pl.col("variant") == "base")
+                                                  & (pl.col("features") == features) & (pl.col("fraction") == fraction)
+                                                  & (pl.col("perturbation") == perturbation)).sort("seed"))
+                a, b = pick("s003_txgcl"), pick("mlp_x")
+                if not a.height or a["seed"].to_list() != b["seed"].to_list():
+                    continue
+                rows.append({"comparison": f"txgcl−mlp_x {perturbation} {features} @{fraction:g}", "metric": metric,
+                             **paired(np.array(a[metric].to_list(), float), np.array(b[metric].to_list(), float))})
+            for r, p in zip(rows, holm([r["p"] for r in rows])):
+                r["p_holm"] = p
+            sec.setdefault("H5_robustness", []).extend(rows)
 
     summary = (df.group_by("family", "method", "variant", "features", "fraction")
                .agg(*[pl.col(c).mean().alias(f"{c}_mean") for c in ("test_f1", "test_mcc", "test_pr_auc", "pre_f1", "post_f1", "yield_0.01")],
@@ -109,6 +136,12 @@ def report(run_dir: Path, cfg: dict) -> str:
     lines = ["# Relatório S003", "", "## Comparações primárias", "", "| comparação | métrica | Δ médio | IC95 | p Holm | seeds + | superior |", "|---|---|---|---|---|---|---|"]
     for r in out["primary"]:
         lines.append(f"| {r['comparison']} | {r['metric']} | {r['mean_diff']:+.4f} | [{r['ci95'][0]:+.4f}, {r['ci95'][1]:+.4f}] | {r['p_holm']:.4f} | {r['positive_seeds']}/5 | {'sim' if r['superior'] else 'não'} |")
+    for family, rows in out["secondary"].items():
+        if not rows or "comparison" not in rows[0]:
+            continue
+        lines += ["", f"## Secundária: {family}", "", "| comparação | métrica | Δ médio | IC95 | p Holm | seeds + |", "|---|---|---|---|---|---|"]
+        for r in rows:
+            lines.append(f"| {r['comparison']} | {r['metric']} | {r['mean_diff']:+.4f} | [{r['ci95'][0]:+.4f}, {r['ci95'][1]:+.4f}] | {r['p_holm']:.4f} | {r['positive_seeds']}/{r['n']} |")
     lines += ["", "## Resumo por célula (média ± dp em 5 seeds)", "", "| família | método | variante | X | fração | F1 | MCC | F1 35–42 | F1 43–49 |", "|---|---|---|---|---|---|---|---|---|"]
     for r in out["summary"]:
         lines.append(f"| {r['family']} | {r['method']} | {r['variant']} | {r['features']} | {r['fraction']:g} | {r['test_f1_mean']:.3f} ± {r['test_f1_sd'] or 0:.3f} | {r['test_mcc_mean']:.3f} ± {r['test_mcc_sd'] or 0:.3f} | {r['pre_f1_mean']:.3f} | {r['post_f1_mean']:.3f} |")
