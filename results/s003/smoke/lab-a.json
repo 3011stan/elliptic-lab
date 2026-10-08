@@ -1,5 +1,5 @@
 {
-  "created_at": "20261008T203138Z",
+  "created_at": "20261008T212438Z",
   "machine": {
     "label": "lab-a",
     "spec": {
@@ -12,7 +12,7 @@
     }
   },
   "revision": {
-    "commit": "26cef8fa1f6e22fa82151aff8d010a5a04e7788e",
+    "commit": "69f35748905abc0f04f42e54438e78e7bb2c9de0",
     "dirty": false
   },
   "device": "cuda",
@@ -24,77 +24,77 @@
   "measured": [
     {
       "cell": "main:mlp_x|base:x182:0.01:11",
-      "wall_s": 2.07,
+      "wall_s": 2.19,
       "timings": {
-        "fit_s": 1.67,
+        "fit_s": 1.79,
         "robustness_s": 0.19,
-        "total_s": 2.05
+        "total_s": 2.17
       },
       "pretrain": null,
-      "val_f1": 0.8571428571428571
+      "val_f1": 0.75
     },
     {
       "cell": "main:random_forest|base:x182:0.01:11",
-      "wall_s": 2.94,
+      "wall_s": 2.93,
       "timings": {
-        "fit_s": 0.89,
-        "robustness_s": 1.68,
-        "total_s": 2.93
+        "fit_s": 0.88,
+        "robustness_s": 1.67,
+        "total_s": 2.91
       },
       "pretrain": null,
       "val_f1": 0.9230769230769231
     },
     {
       "cell": "main:xgboost|base:x182:0.01:11",
-      "wall_s": 2.36,
+      "wall_s": 2.33,
       "timings": {
-        "fit_s": 1.46,
-        "robustness_s": 0.7,
-        "total_s": 2.34
+        "fit_s": 1.4,
+        "robustness_s": 0.72,
+        "total_s": 2.31
       },
       "pretrain": null,
       "val_f1": 0.9230769230769231
     },
     {
       "cell": "main:random_forest|base:x182:1:11",
-      "wall_s": 5.47,
+      "wall_s": 5.44,
       "timings": {
-        "fit_s": 5.1,
-        "total_s": 5.45
+        "fit_s": 5.08,
+        "total_s": 5.43
       },
       "pretrain": null,
-      "val_f1": 0.967032967032967
+      "val_f1": 0.9623059866962306
     },
     {
       "cell": "main:xgboost|base:x182:1:11",
-      "wall_s": 7.83,
+      "wall_s": 6.72,
       "timings": {
-        "fit_s": 7.57,
-        "total_s": 7.81
+        "fit_s": 6.49,
+        "total_s": 6.7
       },
       "pretrain": null,
-      "val_f1": 0.9803063457330415
+      "val_f1": 0.97953216374269
     },
     {
       "cell": "main:mlp_x|base:x182:1:11",
-      "wall_s": 9.2,
+      "wall_s": 9.11,
       "timings": {
-        "fit_s": 9.09,
-        "total_s": 9.18
+        "fit_s": 9.0,
+        "total_s": 9.09
       },
       "pretrain": null,
-      "val_f1": 0.8296593186372746
+      "val_f1": 0.873144399460189
     },
     {
       "cell": "main:gcn|base:x182:0.01:11",
-      "wall_s": 5.78,
+      "wall_s": 5.8,
       "timings": {
         "fit_s": 5.44,
-        "robustness_s": 0.23,
-        "total_s": 5.76
+        "robustness_s": 0.24,
+        "total_s": 5.79
       },
       "pretrain": null,
-      "val_f1": 0.9230769230769231
+      "val_f1": 0.8
     },
     {
       "cell": "main:graphsage|base:x182:0.01:11",
@@ -112,154 +112,223 @@
       "wall_s": 6.12,
       "timings": {
         "fit_s": 6.01,
-        "total_s": 6.1
+        "total_s": 6.11
       },
       "pretrain": null,
-      "val_f1": 0.874536005939124
+      "val_f1": 0.873015873015873
     },
     {
       "cell": "main:inspection_l_dgi|base:x182:0.01:11",
       "wall_s": 2.89,
       "timings": {
-        "fit_s": 0.28,
+        "fit_s": 0.27,
         "robustness_s": 1.02,
-        "total_s": 2.88
+        "total_s": 2.87
       },
       "pretrain": {
-        "key": "5a355da25968c81e746ef8f2",
+        "key": "de3267e81bad4c32ef34fcda",
         "cached": false,
-        "seconds": 1.14,
+        "seconds": 1.17,
         "epochs": 5,
-        "final_loss": 1.1344189643859863
-      },
-      "val_f1": 0.8571428571428571
-    },
-    {
-      "cell": "main:gcpal|base:x182:0.01:11",
-      "wall_s": 8.11,
-      "timings": {
-        "fit_s": 1.48,
-        "robustness_s": 0.26,
-        "total_s": 8.09
-      },
-      "pretrain": {
-        "key": "02ab817b0e83c27e590e58c3",
-        "cached": false,
-        "seconds": 6.16,
-        "epochs": 3,
-        "final_loss": 3.2691551026176002
-      },
-      "val_f1": 0.8571428571428571
-    },
-    {
-      "cell": "main:s003_txgcl|base:x182:0.01:11",
-      "wall_s": 5.2,
-      "timings": {
-        "fit_s": 1.53,
-        "robustness_s": 0.26,
-        "total_s": 5.18
-      },
-      "pretrain": {
-        "key": "b37d5ba73e6ad6c658679ce5",
-        "cached": false,
-        "seconds": 3.21,
-        "epochs": 3,
-        "final_loss": 3.6853512946297142
-      },
-      "val_f1": 0.8571428571428571
-    },
-    {
-      "cell": "features:s003_txgcl|base:x110:0.01:11",
-      "wall_s": 4.76,
-      "timings": {
-        "fit_s": 1.43,
-        "robustness_s": 0.09,
-        "total_s": 4.74
-      },
-      "pretrain": {
-        "key": "cfc82a87cf43710c124840b8",
-        "cached": false,
-        "seconds": 3.07,
-        "epochs": 3,
-        "final_loss": 4.090292194310357
+        "final_loss": 0.3500780761241913
       },
       "val_f1": 0.8333333333333334
     },
     {
-      "cell": "ablation:s003_txgcl|random_groups:x182:0.01:11",
-      "wall_s": 4.86,
+      "cell": "main:gcpal|base:x182:0.01:11",
+      "wall_s": 17.74,
       "timings": {
-        "fit_s": 1.49,
-        "total_s": 4.84
+        "fit_s": 1.13,
+        "robustness_s": 0.25,
+        "total_s": 17.73
       },
       "pretrain": {
-        "key": "97633f11556e12967ba0ade3",
+        "key": "795d502c31ea2efeb9b9c029",
+        "cached": false,
+        "seconds": 16.15,
+        "epochs": 3,
+        "final_loss": 2.655863088719985
+      },
+      "val_f1": 0.6666666666666666
+    },
+    {
+      "cell": "main:s003_txgcl|base:x182:0.01:11",
+      "wall_s": 4.53,
+      "timings": {
+        "fit_s": 0.88,
+        "robustness_s": 0.26,
+        "total_s": 4.51
+      },
+      "pretrain": {
+        "key": "6f07bff6d9633a53a99f23ed",
         "cached": false,
         "seconds": 3.19,
         "epochs": 3,
-        "final_loss": 3.371808921589571
+        "final_loss": 3.685067050597247
       },
-      "val_f1": 0.9230769230769231
+      "val_f1": 0.6666666666666666
+    },
+    {
+      "cell": "features:s003_txgcl|base:x110:0.01:11",
+      "wall_s": 4.21,
+      "timings": {
+        "fit_s": 0.89,
+        "robustness_s": 0.09,
+        "total_s": 4.19
+      },
+      "pretrain": {
+        "key": "8fe85f1f25734b29c5519fe9",
+        "cached": false,
+        "seconds": 3.06,
+        "epochs": 3,
+        "final_loss": 4.087126514490913
+      },
+      "val_f1": 0.6
+    },
+    {
+      "cell": "ablation:s003_txgcl|random_groups:x182:0.01:11",
+      "wall_s": 4.36,
+      "timings": {
+        "fit_s": 0.99,
+        "total_s": 4.34
+      },
+      "pretrain": {
+        "key": "594190b05d15e79d8e289f9a",
+        "cached": false,
+        "seconds": 3.19,
+        "epochs": 3,
+        "final_loss": 3.3719156419529632
+      },
+      "val_f1": 0.6666666666666666
     },
     {
       "cell": "reverse_edges:s003_txgcl|reverse_edges:x182:0.01:11",
-      "wall_s": 4.94,
+      "wall_s": 4.45,
       "timings": {
-        "fit_s": 1.55,
-        "total_s": 4.92
+        "fit_s": 1.07,
+        "total_s": 4.43
       },
       "pretrain": {
-        "key": "443cddf91284914bc2dff714",
+        "key": "420f90893f39b27f1bc7c1e2",
         "cached": false,
         "seconds": 3.21,
         "epochs": 3,
-        "final_loss": 3.7041490498711083
+        "final_loss": 3.704189693226534
       },
-      "val_f1": 0.8
+      "val_f1": 0.75
     },
     {
       "cell": "adaptation:s003_txgcl|causal_adapt:x182:0.01:11",
-      "wall_s": 45.7,
+      "wall_s": 37.57,
       "timings": {
-        "fit_s": 1.49,
-        "adaptation_s": 44.03,
-        "total_s": 45.68
+        "fit_s": 0.87,
+        "adaptation_s": 36.53,
+        "total_s": 37.55
       },
       "pretrain": {
-        "key": "b37d5ba73e6ad6c658679ce5",
+        "key": "6f07bff6d9633a53a99f23ed",
         "cached": true,
-        "seconds": 3.21,
+        "seconds": 3.19,
         "epochs": 3,
-        "final_loss": 3.6853512946297142
+        "final_loss": 3.685067050597247
       },
-      "val_f1": 0.8571428571428571
+      "val_f1": 0.6666666666666666
     }
   ],
   "projection": {
-    "total_gpu_hours": 2.16,
-    "per_machine_hours_3": 0.72,
+    "total_gpu_hours": 9.18,
+    "per_machine_hours_3": 3.06,
     "pretrain_s_per_epoch": {
-      "inspection_l_dgi": 0.228,
-      "gcpal": 2.053,
+      "inspection_l_dgi": 0.234,
+      "gcpal": 5.383,
       "s003_txgcl": 1.07
     },
     "post_pretrain_s_per_cell": {
-      "mlp_x": 9.2,
-      "random_forest": 5.5,
-      "xgboost": 7.8,
+      "mlp_x": 9.1,
+      "random_forest": 5.4,
+      "xgboost": 6.7,
       "gcn": 5.8,
       "graphsage": 5.1,
       "gin": 6.1,
-      "inspection_l_dgi": 1.8,
-      "gcpal": 1.9,
-      "s003_txgcl": 2.0
+      "inspection_l_dgi": 1.7,
+      "gcpal": 1.6,
+      "s003_txgcl": 1.3
     },
-    "adaptation_s_per_step_epoch": 2.935,
+    "adaptation_s_per_step_epoch": 2.435,
     "by_family_hours": {
-      "ablation": 0.61,
-      "features": 0.61,
-      "main": 0.79,
+      "ablation": 0.6,
+      "adaptation": 6.13,
+      "features": 1.07,
+      "main": 1.23,
+      "representation": 0.0,
       "reverse_edges": 0.15
+    },
+    "group_seconds": {
+      "nossl:x182:11": 153.3,
+      "nossl:x182:23": 153.3,
+      "nossl:x182:37": 153.3,
+      "nossl:x182:53": 153.3,
+      "nossl:x182:71": 153.3,
+      "ssl:inspection_l_dgi:x182:11:d8a000eaecca": 77.1,
+      "ssl:inspection_l_dgi:x182:23:d8a000eaecca": 77.1,
+      "ssl:inspection_l_dgi:x182:37:d8a000eaecca": 77.1,
+      "ssl:inspection_l_dgi:x182:53:d8a000eaecca": 77.1,
+      "ssl:inspection_l_dgi:x182:71:d8a000eaecca": 77.1,
+      "ssl:gcpal:x182:11:6885c375e13e": 4223.6,
+      "ssl:gcpal:x182:23:6885c375e13e": 4223.6,
+      "ssl:gcpal:x182:37:6885c375e13e": 4223.6,
+      "ssl:gcpal:x182:53:6885c375e13e": 4223.6,
+      "ssl:gcpal:x182:71:6885c375e13e": 4223.6,
+      "ssl:s003_txgcl:x182:11:f9d1ad2f7aaa": 847.0,
+      "ssl:s003_txgcl:x182:23:f9d1ad2f7aaa": 847.0,
+      "ssl:s003_txgcl:x182:37:f9d1ad2f7aaa": 847.0,
+      "ssl:s003_txgcl:x182:53:f9d1ad2f7aaa": 847.0,
+      "ssl:s003_txgcl:x182:71:f9d1ad2f7aaa": 847.0,
+      "nossl:x110:11": 42.5,
+      "nossl:x110:23": 42.5,
+      "nossl:x110:37": 42.5,
+      "nossl:x110:53": 42.5,
+      "nossl:x110:71": 42.5,
+      "ssl:inspection_l_dgi:x110:11:85e9a2f16789": 73.6,
+      "ssl:inspection_l_dgi:x110:23:85e9a2f16789": 73.6,
+      "ssl:inspection_l_dgi:x110:37:85e9a2f16789": 73.6,
+      "ssl:inspection_l_dgi:x110:53:85e9a2f16789": 73.6,
+      "ssl:inspection_l_dgi:x110:71:85e9a2f16789": 73.6,
+      "ssl:gcpal:x110:11:2ab772b156c4": 541.5,
+      "ssl:gcpal:x110:23:2ab772b156c4": 541.5,
+      "ssl:gcpal:x110:37:2ab772b156c4": 541.5,
+      "ssl:gcpal:x110:53:2ab772b156c4": 541.5,
+      "ssl:gcpal:x110:71:2ab772b156c4": 541.5,
+      "ssl:s003_txgcl:x110:11:69e1e9bfa8bb": 109.7,
+      "ssl:s003_txgcl:x110:23:69e1e9bfa8bb": 109.7,
+      "ssl:s003_txgcl:x110:37:69e1e9bfa8bb": 109.7,
+      "ssl:s003_txgcl:x110:53:69e1e9bfa8bb": 109.7,
+      "ssl:s003_txgcl:x110:71:69e1e9bfa8bb": 109.7,
+      "ssl:s003_txgcl:x182:11:c566bf4343ac": 108.3,
+      "ssl:s003_txgcl:x182:23:c566bf4343ac": 108.3,
+      "ssl:s003_txgcl:x182:37:c566bf4343ac": 108.3,
+      "ssl:s003_txgcl:x182:53:c566bf4343ac": 108.3,
+      "ssl:s003_txgcl:x182:71:c566bf4343ac": 108.3,
+      "ssl:s003_txgcl:x182:11:9ae8b955c073": 108.3,
+      "ssl:s003_txgcl:x182:23:9ae8b955c073": 108.3,
+      "ssl:s003_txgcl:x182:37:9ae8b955c073": 108.3,
+      "ssl:s003_txgcl:x182:53:9ae8b955c073": 108.3,
+      "ssl:s003_txgcl:x182:71:9ae8b955c073": 108.3,
+      "ssl:s003_txgcl:x182:11:aa3c56e10eec": 108.3,
+      "ssl:s003_txgcl:x182:23:aa3c56e10eec": 108.3,
+      "ssl:s003_txgcl:x182:37:aa3c56e10eec": 108.3,
+      "ssl:s003_txgcl:x182:53:aa3c56e10eec": 108.3,
+      "ssl:s003_txgcl:x182:71:aa3c56e10eec": 108.3,
+      "ssl:s003_txgcl:x182:11:35aa51bcacd1": 108.3,
+      "ssl:s003_txgcl:x182:23:35aa51bcacd1": 108.3,
+      "ssl:s003_txgcl:x182:37:35aa51bcacd1": 108.3,
+      "ssl:s003_txgcl:x182:53:35aa51bcacd1": 108.3,
+      "ssl:s003_txgcl:x182:71:35aa51bcacd1": 108.3,
+      "ssl:s003_txgcl:x182:11:37b59024c3e7": 108.3,
+      "ssl:s003_txgcl:x182:23:37b59024c3e7": 108.3,
+      "ssl:s003_txgcl:x182:37:37b59024c3e7": 108.3,
+      "ssl:s003_txgcl:x182:53:37b59024c3e7": 108.3,
+      "ssl:s003_txgcl:x182:71:37b59024c3e7": 108.3
     }
   }
 }
