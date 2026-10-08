@@ -53,12 +53,19 @@ Git com o token (fica só na memória, por 7 dias; nunca ponha o token na URL):
 git config --global credential.helper 'cache --timeout=604800'
 git config --global user.name  "Stanrley Barbosa"
 git config --global user.email "3011stan@gmail.com"
+read -rs GH_TOKEN                             # cole o token e tecle Enter (não aparece na tela)
+printf 'protocol=https\nhost=github.com\nusername=3011stan\npassword=%s\n\n' "$GH_TOKEN" | git credential approve
+unset GH_TOKEN
+git ls-remote https://github.com/3011stan/elliptic-lab.git   # deve listar refs sem pedir senha
 ```
+
+O token fica só na memória do `git credential-cache`. Depois de um reboot ou de 7 dias, repita
+os comandos `read`/`printf`/`unset`.
 
 Repositório, ambiente e dados:
 
 ```bash
-git clone https://github.com/3011stan/elliptic-lab.git && cd elliptic-lab   # usuário 3011stan, senha = token
+git clone https://github.com/3011stan/elliptic-lab.git && cd elliptic-lab   # usa o token do cache
 bash scripts/install-hooks.sh                 # hook que barra IPs (é por clone)
 nix develop                                   # ambiente FHS com python3.11 + uv
 bash scripts/lab/environment.sh               # cria .venv-lab a partir do lock CUDA
