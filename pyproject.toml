@@ -1,0 +1,29 @@
+[build-system]
+requires = ["setuptools>=75,<81"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "elliptic-lab"
+version = "0.1.0"
+description = "Graph-learning experiments on Elliptic++ (S003: TxGCL)"
+requires-python = ">=3.11,<3.12"
+dependencies = [
+  "torch==2.6.0", "torch-geometric==2.6.1", "scikit-learn==1.6.1",
+  "numpy>=1.26,<3", "polars>=1.0,<2", "pyarrow>=18,<22", "PyYAML>=6,<7",
+  "scipy==1.17.1", "xgboost==3.2.0",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8,<9"]
+
+[project.scripts]
+elab = "elab.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+markers = ["original_data: reads the original local dataset (ELAB_DATA_ROOT)", "e2e: full synthetic pipeline (slow)"]
+addopts = "-m \"not e2e\""

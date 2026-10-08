@@ -1,0 +1,77 @@
+# Hiperparâmetros do S003 (v2). Os overrides de cada célula vêm do matrix.yaml.
+# Toda mudança aqui exige uma nova decisão em SPEC.md §7.
+methods:
+  # Downstream e seleção (todos os métodos).
+  threshold_grid: [0.3, 0.5, 0.7]
+  downstream_epochs: 100
+  downstream_patience: 10
+  mlp_hidden: [64, 128]
+  mlp_lr: [0.001, 0.0003]
+  mlp_wd: [0.00001, 0.0001]
+  cpu_jobs: -1
+  # Tabulares.
+  rf_estimators: 300
+  rf_min_samples_leaf: [1, 5]
+  xgb_estimators: 500
+  xgb_max_depth: [4, 8]
+  xgb_lr: [0.05, 0.1]
+  # GNNs supervisionadas.
+  gnn_epochs: 100
+  gnn_lr: 0.001
+  gnn_wd: 0.00001
+  # Contrastivos (TxGCL e GCPAL; D04, D05).
+  ssl_epochs: 100
+  ssl_lr: 0.001
+  ssl_wd: 0.00001
+  tau: 0.2
+  feature_drop: 0.1
+  edge_drop: 0.1
+  knn_k: 10
+  positive_neighbors: both
+  masking: functional_blocks
+  representation: h_concat_x
+  reverse_edges: false
+  gcpal_lambda: 0.5
+  # Inspection-L (D06).
+  dgi_epochs: 300
+  dgi_lr: 0.0001
+  dgi_rf_estimators: 100
+  # Adaptação causal (D07).
+  adapt_epochs: 10
+
+robustness:            # D08
+  fractions: [0.01, 0.05]
+  families: [main, features]
+  dust_k: [1, 2, 3]
+  dust_btc: 0.00000546
+  dust_output_bytes: 34
+  noise_sigma: [0.1, 0.5, 1.0]
+
+evaluation:
+  yield_k: [0.01, 0.05]
+  pre_shock_steps: [35, 42]
+  post_shock_steps: [43, 49]
+
+execution:
+  shards: 12
+  # Rótulos das máquinas (ELAB_MACHINE); cada shard é atribuído a uma delas no plano.
+  machines: [lab-a, lab-b, lab-c]
+  # Custos relativos provisórios para equilibrar shards; atualizar após o smoke em GPU.
+  cost_hints:
+    mlp_x: 1
+    random_forest: 1
+    xgboost: 1
+    gcn: 1
+    graphsage: 1
+    gin: 1
+    inspection_l_dgi: 2
+    gcpal: 2
+    s003_txgcl: 2
+    pretrain:inspection_l_dgi: 20
+    pretrain:gcpal: 25
+    pretrain:s003_txgcl: 15
+    adaptation_factor: 3
+
+data:
+  # Digest dos dados preparados a partir dos 3 CSVs originais (verificado contra o hgcl-elliptic).
+  expected_digest: cd346fb48490f6d0f42fdb9b108d1321aaa57ac9e367c59f9429428c07105fc3

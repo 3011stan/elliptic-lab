@@ -1,0 +1,44 @@
+# Fonte da verdade do desenho experimental do S003 (v2).
+# Toda mudança aqui exige uma nova decisão em SPEC.md §7.
+seeds: [11, 23, 37, 53, 71]
+
+families:
+  main:
+    features: x182
+    fractions: [0.01, 0.05, 0.10, 1.0]
+    methods: [mlp_x, random_forest, xgboost, gcn, graphsage, gin, inspection_l_dgi, gcpal, s003_txgcl]
+
+  features:
+    features: x110
+    fractions: [0.01, 0.05]
+    methods: [mlp_x, random_forest, xgboost, inspection_l_dgi, gcpal, s003_txgcl]
+
+  representation:
+    features: x182
+    fractions: [0.01]
+    cells:
+      - {method: s003_txgcl, variant: h_only, overrides: {representation: h_only}}
+
+  ablation:
+    features: x182
+    fractions: [0.01]
+    cells:
+      - {method: s003_txgcl, variant: no_knn,            overrides: {knn_k: 0}}
+      - {method: s003_txgcl, variant: no_edge_dropout,   overrides: {edge_drop: 0.0}}
+      - {method: s003_txgcl, variant: random_individual, overrides: {masking: random_individual}}
+      - {method: s003_txgcl, variant: random_groups,     overrides: {masking: random_groups}}
+
+  reverse_edges:
+    features: x182
+    fractions: [0.01]
+    cells:
+      - {method: s003_txgcl, variant: reverse_edges, overrides: {reverse_edges: true}}
+
+  adaptation:
+    features: x182
+    fractions: [0.01, 0.05]
+    cells:
+      - {method: s003_txgcl, variant: causal_adapt, overrides: {adaptation: causal}}
+      - {method: gcpal,      variant: causal_adapt, overrides: {adaptation: causal}}
+
+expected_cells: 290
