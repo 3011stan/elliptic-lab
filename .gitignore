@@ -1,6 +1,6 @@
 # Dados e artefatos locais: nunca versionar.
-data/
-artifacts/
+/data/
+/artifacts/
 *.csv
 !results/**/evaluation/*.csv
 *.pt
@@ -12,7 +12,7 @@ __pycache__/
 .pytest_cache/
 .DS_Store
 .env
-logs/
+/logs/
 # Inventário local de máquinas (pode conter IPs).
 machines.local.yaml
 *.egg-info/
