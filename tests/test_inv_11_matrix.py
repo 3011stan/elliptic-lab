@@ -63,3 +63,18 @@ def test_static_assignment_gives_each_path_one_machine():
     assert max(loads) <= 1.5 * min(loads)
     text = runbook(plan, "s003")
     assert all(f"--shard {s['id']}" in text for s in plan["shards"])
+
+
+def test_smoke_projection_counts_adaptation_inside_shared_groups():
+    from elab.runner.smoke import project
+    cfg = yaml.safe_load((EXP / "config.yaml").read_text())
+    pre = {"seconds": 3.0, "epochs": 3, "cached": False}
+    measured = [
+        {"cell": "main:s003_txgcl|base:x182:0.01:11", "wall_s": 5.0, "timings": {}, "pretrain": pre},
+        {"cell": "adaptation:s003_txgcl|causal_adapt:x182:0.01:11", "wall_s": 46.0,
+         "timings": {"adaptation_s": 45.0}, "pretrain": {**pre, "cached": True}},
+    ]
+    p = project(measured, expand(EXP / "matrix.yaml"), cfg)
+    # 20 células de adaptação × 15 passos × adapt_epochs × 3 s/passo-época (GCPAL na mesma razão, pois só há TxGCL medido)
+    expected = 20 * 15 * cfg["methods"]["adapt_epochs"] * 3.0 / 3600
+    assert p["by_family_hours"]["adaptation"] >= expected

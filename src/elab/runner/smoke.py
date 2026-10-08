@@ -53,7 +53,12 @@ def smoke(exp_dir: Path, cfg: dict, prepared, *, device_name: str, out_root: Pat
         measured.append({"cell": cell.key, "wall_s": round(time.perf_counter() - t0, 2), "timings": rec["timings"],
                          "pretrain": rec["pretrain"], "val_f1": rec["validation"]["f1_illicit"]})
         print(f"smoke {cell.key}: {measured[-1]['wall_s']}s", flush=True)
+    return {"created_at": stamp, "machine": mach, "revision": revision, "device": str(dev),
+            "smoke_epochs": SMOKE_EPOCHS, "measured": measured, "projection": project(measured, cells, cfg)}
 
+
+def project(measured: list[dict], cells: list[Cell], cfg: dict) -> dict:
+    """Projeta a matriz completa a partir das células medidas (reaproveitável sobre um smoke salvo)."""
     # Custos unitários medidos.
     per_epoch, post_cost, adapt_per_step = {}, {}, None
     for m in measured:
@@ -71,27 +76,28 @@ def smoke(exp_dir: Path, cfg: dict, prepared, *, device_name: str, out_root: Pat
     groups = defaultdict(list)
     for c in cells:
         groups[group_key(c, cfg["methods"])].append(c)
-    group_seconds = {}
+    # Por grupo: um pré-treino + o custo de cada célula. A adaptação divide o grupo com o benchmark
+    # estático, então o custo dela é somado por célula (não pelo primeiro membro do grupo).
+    group_seconds, fam = {}, defaultdict(float)
     for key, members in groups.items():
         m = members[0].method
-        seconds = sum(post.get(c.method, 0.0) for c in members)
-        if m in PRETRAIN_EPOCHS_KEY:
-            seconds += per_epoch.get(m, per_epoch.get("s003_txgcl", 0.0)) * cfg["methods"][PRETRAIN_EPOCHS_KEY[m]]
-            if members[0].adaptation and adapt_per_step is not None:
-                ratio = per_epoch.get(m, 1.0) / max(per_epoch.get("s003_txgcl", 1.0), 1e-9)
-                seconds += len(members) * 15 * cfg["methods"]["adapt_epochs"] * adapt_per_step * ratio
+        pretrain = per_epoch.get(m, per_epoch.get("s003_txgcl", 0.0)) * cfg["methods"][PRETRAIN_EPOCHS_KEY[m]] if m in PRETRAIN_EPOCHS_KEY else 0.0
+        ratio = per_epoch.get(m, 1.0) / max(per_epoch.get("s003_txgcl", 1.0), 1e-9)
+        seconds = pretrain
+        fam[members[0].family] += pretrain / 3600
+        for c in members:
+            cost = post.get(c.method, 0.0)
+            if c.adaptation and adapt_per_step is not None:
+                cost += 15 * cfg["methods"]["adapt_epochs"] * adapt_per_step * ratio
+            seconds += cost
+            fam[c.family] += cost / 3600
         group_seconds[key] = seconds
     total_h = sum(group_seconds.values()) / 3600
-    projection = {
+    return {
         "total_gpu_hours": round(total_h, 2), "per_machine_hours_3": round(total_h / 3, 2),
         "pretrain_s_per_epoch": {k: round(v, 3) for k, v in per_epoch.items()},
         "post_pretrain_s_per_cell": {k: round(v, 1) for k, v in post.items()},
         "adaptation_s_per_step_epoch": round(adapt_per_step, 3) if adapt_per_step else None,
-        "by_family_hours": {},
+        "by_family_hours": {k: round(v, 2) for k, v in sorted(fam.items())},
+        "group_seconds": {k: round(v, 1) for k, v in group_seconds.items()},
     }
-    fam = defaultdict(float)
-    for key, members in groups.items():
-        fam[members[0].family] += group_seconds[key] / 3600
-    projection["by_family_hours"] = {k: round(v, 2) for k, v in sorted(fam.items())}
-    return {"created_at": stamp, "machine": mach, "revision": revision, "device": str(dev),
-            "smoke_epochs": SMOKE_EPOCHS, "measured": measured, "projection": projection}

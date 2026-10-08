@@ -53,24 +53,25 @@ evaluation:
   post_shock_steps: [43, 49]
 
 execution:
-  shards: 12
+  shards: 6
   # Rótulos das máquinas (ELAB_MACHINE); cada shard é atribuído a uma delas no plano.
   machines: [lab-a, lab-b, lab-c]
-  # Custos relativos provisórios para equilibrar shards; atualizar após o smoke em GPU.
+  # Custos em segundos, medidos no smoke do lab-a (RTX 3060, 2026-10-08; results/s003/smoke/lab-a.json).
+  # Célula = downstream (+ robustez); pretrain = épocas completas; a adaptação custa ~4,1× o pré-treino.
   cost_hints:
-    mlp_x: 1
-    random_forest: 1
-    xgboost: 1
-    gcn: 1
-    graphsage: 1
-    gin: 1
-    inspection_l_dgi: 2
-    gcpal: 2
-    s003_txgcl: 2
-    pretrain:inspection_l_dgi: 20
-    pretrain:gcpal: 25
-    pretrain:s003_txgcl: 15
-    adaptation_factor: 3
+    mlp_x: 9.2
+    random_forest: 5.5
+    xgboost: 7.8
+    gcn: 5.8
+    graphsage: 5.1
+    gin: 6.1
+    inspection_l_dgi: 1.8
+    gcpal: 1.9
+    s003_txgcl: 2.0
+    pretrain:inspection_l_dgi: 68
+    pretrain:gcpal: 205
+    pretrain:s003_txgcl: 107
+    adaptation_factor: 4.1
 
 data:
   # Digest dos dados preparados a partir dos 3 CSVs originais (verificado contra o hgcl-elliptic).
