@@ -70,7 +70,7 @@ def project(measured: list[dict], cells: list[Cell], cfg: dict) -> dict:
         rest = m["wall_s"] - (pre["seconds"] if pre and not pre["cached"] else 0.0) - m["timings"].get("adaptation_s", 0.0)
         post_cost.setdefault(method, []).append(rest)
         if family == "adaptation":
-            adapt_per_step = m["timings"]["adaptation_s"] / 15 / SMOKE_EPOCHS["adapt_epochs"]
+            adapt_per_step = m["timings"]["adaptation_s"] / 15  # medido com SMOKE_EPOCHS["adapt_epochs"]
     post = {k: max(v) for k, v in post_cost.items()}  # conservador: o pior caso medido por método
 
     groups = defaultdict(list)
@@ -82,13 +82,17 @@ def project(measured: list[dict], cells: list[Cell], cfg: dict) -> dict:
     for key, members in groups.items():
         m = members[0].method
         pretrain = per_epoch.get(m, per_epoch.get("s003_txgcl", 0.0)) * cfg["methods"][PRETRAIN_EPOCHS_KEY[m]] if m in PRETRAIN_EPOCHS_KEY else 0.0
-        ratio = per_epoch.get(m, 1.0) / max(per_epoch.get("s003_txgcl", 1.0), 1e-9)
+        # Passo da adaptação = continuação do SSL (escala com as épocas, com a janela 1..t e com o
+        # custo por época do método) + refit do MLP e embeddings (uma vez por passo, não escala).
+        window = sum((34 + i) / 34 for i in range(1, 16)) / 15
+        ssl_step = per_epoch.get(m, per_epoch.get("s003_txgcl", 0.0)) * window
+        refit_step = max(0.0, (adapt_per_step or 0.0) - per_epoch.get("s003_txgcl", 0.0) * window * SMOKE_EPOCHS["adapt_epochs"])
         seconds = pretrain
         fam[members[0].family] += pretrain / 3600
         for c in members:
             cost = post.get(c.method, 0.0)
             if c.adaptation and adapt_per_step is not None:
-                cost += 15 * cfg["methods"]["adapt_epochs"] * adapt_per_step * ratio
+                cost += 15 * (cfg["methods"]["adapt_epochs"] * ssl_step + refit_step)
             seconds += cost
             fam[c.family] += cost / 3600
         group_seconds[key] = seconds
@@ -97,7 +101,7 @@ def project(measured: list[dict], cells: list[Cell], cfg: dict) -> dict:
         "total_gpu_hours": round(total_h, 2), "per_machine_hours_3": round(total_h / 3, 2),
         "pretrain_s_per_epoch": {k: round(v, 3) for k, v in per_epoch.items()},
         "post_pretrain_s_per_cell": {k: round(v, 1) for k, v in post.items()},
-        "adaptation_s_per_step_epoch": round(adapt_per_step, 3) if adapt_per_step else None,
+        "adaptation_s_per_step_smoke": round(adapt_per_step, 3) if adapt_per_step else None,
         "by_family_hours": {k: round(v, 2) for k, v in sorted(fam.items())},
         "group_seconds": {k: round(v, 1) for k, v in group_seconds.items()},
     }

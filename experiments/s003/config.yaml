@@ -61,22 +61,23 @@ execution:
   shards: 6
   # Rótulos das máquinas (ELAB_MACHINE); cada shard é atribuído a uma delas no plano.
   machines: [lab-a, lab-b, lab-c]
-  # Custos em segundos, medidos no smoke do lab-a pós-D12 (RTX 3060, 2026-10-08; results/s003/smoke/lab-a.json).
-  # Célula = downstream (+ robustez); pretrain = épocas completas; a adaptação custa ~3,4× o pré-treino.
+  # Custos em segundos, medidos no smoke do lab-a pós-D13 (RTX 3060, 2026-10-08; results/s003/smoke/lab-a.json).
+  # Célula = downstream (+ robustez); pretrain = épocas completas; uma célula de adaptação custa
+  # ~2,1× o pré-treino (TxGCL 2,4×, GCPAL 1,95×: 15 passos × (10 épocas de SSL + refit do MLP)).
   cost_hints:
-    mlp_x: 9.1
+    mlp_x: 4.5
     random_forest: 5.4
-    xgboost: 6.7
+    xgboost: 6.8
     gcn: 5.8
     graphsage: 5.1
     gin: 6.1
     inspection_l_dgi: 1.7
-    gcpal: 1.6
-    s003_txgcl: 1.3
+    gcpal: 4.4
+    s003_txgcl: 4.3
     pretrain:inspection_l_dgi: 70
-    pretrain:gcpal: 538
-    pretrain:s003_txgcl: 107
-    adaptation_factor: 3.4
+    pretrain:gcpal: 555
+    pretrain:s003_txgcl: 108
+    adaptation_factor: 2.1
 
 data:
   # Digest dos dados preparados a partir dos 3 CSVs originais (verificado contra o hgcl-elliptic).

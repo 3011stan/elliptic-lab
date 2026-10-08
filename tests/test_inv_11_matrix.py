@@ -75,6 +75,6 @@ def test_smoke_projection_counts_adaptation_inside_shared_groups():
          "timings": {"adaptation_s": 45.0}, "pretrain": {**pre, "cached": True}},
     ]
     p = project(measured, expand(EXP / "matrix.yaml"), cfg)
-    # 20 células de adaptação × 15 passos × adapt_epochs × 3 s/passo-época (GCPAL na mesma razão, pois só há TxGCL medido)
-    expected = 20 * 15 * cfg["methods"]["adapt_epochs"] * 3.0 / 3600
-    assert p["by_family_hours"]["adaptation"] >= expected
+    # 20 células × 15 passos × (adapt_epochs × 1 s/época × janela média ≥ 1 + refit ≥ 0): só a parte do SSL
+    expected = 20 * 15 * cfg["methods"]["adapt_epochs"] * 1.0 / 3600
+    assert expected <= p["by_family_hours"]["adaptation"] <= 20 * 15 * (cfg["methods"]["adapt_epochs"] * 1.5 + 45) / 3600
