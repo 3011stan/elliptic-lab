@@ -47,20 +47,22 @@ Sessão persistente (um shard leva horas e não pode morrer com o SSH). Se a má
 nix shell nixpkgs#tmux -c tmux new -s elab    # depois de cair: nix shell nixpkgs#tmux -c tmux attach -t elab
 ```
 
-Git com o token (fica só na memória, por 7 dias; nunca ponha o token na URL):
+Git com o token (uma vez por máquina; nunca ponha o token na URL):
 
 ```bash
-git config --global credential.helper 'cache --timeout=604800'
+unset SSH_ASKPASS GIT_ASKPASS                 # no NixOS/KDE, evita a janela gráfica de senha via SSH
+git config --global --unset-all credential.helper
+git config --global --add credential.helper ''      # descarta helpers do sistema
+git config --global --add credential.helper store   # grava em ~/.git-credentials
 git config --global user.name  "Stanrley Barbosa"
 git config --global user.email "3011stan@gmail.com"
 read -rs GH_TOKEN                             # cole o token e tecle Enter (não aparece na tela)
+echo ${#GH_TOKEN}                             # só o tamanho: ~93 (github_pat_) ou 40 (ghp_); 0 = não colou
 printf 'protocol=https\nhost=github.com\nusername=3011stan\npassword=%s\n\n' "$GH_TOKEN" | git credential approve
 unset GH_TOKEN
+chmod 600 ~/.git-credentials
 git ls-remote https://github.com/3011stan/elliptic-lab.git   # deve listar refs sem pedir senha
 ```
-
-O token fica só na memória do `git credential-cache`. Depois de um reboot ou de 7 dias, repita
-os comandos `read`/`printf`/`unset`.
 
 Repositório, ambiente e dados:
 
