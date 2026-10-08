@@ -79,14 +79,24 @@ def test_continuation_advances_epoch_counter():
     assert TxGCL().pretrain(task, ctx, snapshots=[s], state=state, epochs=3)["epochs_done"] == 5
 
 
-def test_mlp_refit_uses_best_epoch_and_early_stops_on_validation_loss():
+def test_mlp_trains_fixed_epochs_without_early_stopping():
+    """D13: 500 épocas fixas (Elliptic++), no ajuste e no refit; validação só escolhe hiperparâmetros."""
+    assert CFG["downstream_epochs"] == 500 and "downstream_patience" not in CFG
     g = torch.Generator().manual_seed(4)
     x = torch.randn(400, 5, generator=g)
     y = (x[:, 0] > 0.8).long()
     idx = torch.randperm(400, generator=g)
-    ctx = Ctx(11, torch.device("cpu"), {**CFG, "mlp_hidden": [16], "mlp_lr": [0.01], "mlp_wd": [0.0],
-                                        "downstream_epochs": 400, "downstream_patience": 20},
+    ctx = Ctx(11, torch.device("cpu"), {**CFG, "mlp_hidden": [16, 32], "mlp_lr": [0.01], "mlp_wd": [0.0], "downstream_epochs": 60},
               fit=idx[:300], val=idx[300:], refit=idx)
-    fitted = fit_mlp(x, y, ctx)
-    assert 1 <= fitted.hparams["best_epoch"] < 400
-    assert fitted.threshold == 0.5
+    steps = []
+    original = torch.optim.Adam.step
+    def counting(self, *a, **k):
+        steps.append(1)
+        return original(self, *a, **k)
+    torch.optim.Adam.step = counting
+    try:
+        fitted = fit_mlp(x, y, ctx)
+    finally:
+        torch.optim.Adam.step = original
+    assert len(steps) == 60 * 3          # 2 candidatos + refit, cada um com exatamente 60 passos
+    assert fitted.hparams["epochs"] == 60 and fitted.threshold == 0.5

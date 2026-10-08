@@ -22,7 +22,7 @@ from elab.robustness import dust, noise
 from elab.runner.cells import Cell
 from elab.splits import build_budget, dev_labels
 
-CODE_VERSION = "s003-v2.1"
+CODE_VERSION = "s003-v2.2"
 
 
 def select(snapshots: list[Snapshot], columns: torch.Tensor, device: torch.device, *, keep_labels: bool) -> list[Snapshot]:

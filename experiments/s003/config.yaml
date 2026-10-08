@@ -4,9 +4,8 @@ methods:
   # Downstream e seleção (todos os métodos).
   # Threshold fixo em 0,5 como nas fontes (D12); a grade fica para manter o mesmo caminho de código.
   threshold_grid: [0.5]
-  # Early stopping pela perda BCE de validação; refit pelo número de épocas da melhor (D12).
-  downstream_epochs: 1000
-  downstream_patience: 50
+  # Épocas fixas, sem early stopping, como no Elliptic++ (§4.2); refit pelas mesmas épocas (D13).
+  downstream_epochs: 500
   mlp_hidden: [64, 128]
   mlp_lr: [0.001, 0.0003]
   mlp_wd: [0.00001, 0.0001]

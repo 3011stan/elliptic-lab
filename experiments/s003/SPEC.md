@@ -183,6 +183,7 @@ Registro só de acréscimo. Formato: `Dxx · data · decisão · porquê`.
   - **(vii) Relatório:** H1 contra todos os baselines; H5 com teste pareado e Holm; H3 separada das ablações de componente (§5).
 
   · Correções de modelagem e de fidelidade às fontes. As hipóteses e a matriz (290 células) não mudam.
+- D13 · 2026-10-08 · MLP downstream com **500 épocas fixas, sem early stopping**, no ajuste e no refit. A validação só escolhe hidden × lr × wd, pelo (F1, MCC) de validação e, no empate, pela menor perda de validação. **Substitui o D12(i).** Vale igualmente para `mlp_x`, `gcpal` e `s003_txgcl`; a perda ponderada (`pos_weight`) também é a mesma nos três, para que P1 compare só o pré-treino · Medido nos dados reais (mlp_x, seeds 11 e 23, F1 de validação no threshold 0,5): a parada pela perda de validação, ponderada, parava cedo demais (época 32–44 em 1–10%). A perda volta a subir enquanto a classificação ainda melhora: em 5%, F1 de 0,673–0,681 com a parada pela perda contra 0,862–0,866 com 500 épocas fixas. Parar pelo F1 de validação não serve, porque a validação de 1% tem 7 ilícitas. Precedente: o Elliptic++ (Elmougy & Liu, §4.2) usa 500 épocas fixas; nenhuma fonte do notebook usa 1000 nem para pela perda. Em 100%, 1000 épocas dariam cerca de +0,02 a +0,03 de F1 de validação; fica declarado como limitação da ponta da curva da H1. O GCPAL original usa BCE sem ponderação; essa diferença é declarada.
 
 ## 8. Estado
 
@@ -194,8 +195,10 @@ Registro só de acréscimo. Formato: `Dxx · data · decisão · porquê`.
 - [x] Smoke local em CPU, com os 16 tipos de célula sem erro
 - [x] Smoke em GPU no lab-a (2026-10-08), com projeção de duração por família
 - [x] Revisão de fidelidade (D12)
-- [ ] Smoke no lab-a com o código corrigido (recalibrar os custos)
-- [ ] Plan `s003-run-002` (290 células) e aprovação
+- [x] Smoke no lab-a pós-D12; plano `s003-run-002`, obsoleto pelo D13 antes de rodar
+- [x] D13: MLP com 500 épocas fixas
+- [ ] Smoke no lab-a pós-D13 (recalibrar os custos)
+- [ ] Plan `s003-run-003` (290 células) e aprovação
 - [ ] Run
 - [ ] Evaluate (unseal único) e robustez
 - [ ] Report
