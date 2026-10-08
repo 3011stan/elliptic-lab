@@ -40,20 +40,39 @@ execução: o `elab run` recusa código diferente do commit gravado no `plan.jso
 
 ## Primeira vez em cada máquina
 
+Sessão persistente (um shard leva horas e não pode morrer com o SSH). Se a máquina não tiver
+`tmux`, use o do Nix:
+
 ```bash
-git clone https://github.com/3011stan/elliptic-lab.git && cd elliptic-lab
+nix shell nixpkgs#tmux -c tmux new -s elab    # depois de cair: nix shell nixpkgs#tmux -c tmux attach -t elab
+```
+
+Git com o token (fica só na memória, por 7 dias; nunca ponha o token na URL):
+
+```bash
+git config --global credential.helper 'cache --timeout=604800'
+git config --global user.name  "Stanrley Barbosa"
+git config --global user.email "3011stan@gmail.com"
+```
+
+Repositório, ambiente e dados:
+
+```bash
+git clone https://github.com/3011stan/elliptic-lab.git && cd elliptic-lab   # usuário 3011stan, senha = token
 bash scripts/install-hooks.sh                 # hook que barra IPs (é por clone)
 nix develop                                   # ambiente FHS com python3.11 + uv
 bash scripts/lab/environment.sh               # cria .venv-lab a partir do lock CUDA
 source .venv-lab/bin/activate
+python -m pytest -q                           # ~10 s: valida o ambiente
+bash scripts/lab/download-data.sh             # baixa os 3 CSVs do Drive para data/ e confere o SHA-256
 export ELAB_MACHINE=lab-a                     # rótulo DESTA máquina: lab-a, lab-b ou lab-c
-export ELAB_DATA_ROOT=/caminho/local/para/elliptic-plus-plus/raw   # os 3 CSVs, copiados uma vez
+export ELAB_DATA_ROOT=$PWD/data/elliptic-plus-plus/raw
 elab prepare                                  # imprime o data_digest (deve começar com cd346fb48490f6d0)
 export ELAB_PREPARED=artifacts/prepared/cd346fb48490f6d0
 ```
 
 Em toda sessão nova de terminal: `nix develop`, `source .venv-lab/bin/activate` e os três
-`export` acima. Use `tmux` ou `screen`: um shard leva horas e não pode morrer com o SSH.
+`export` acima.
 
 ## Smoke (só lab-a, antes do plano)
 
