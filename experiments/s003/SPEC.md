@@ -185,6 +185,15 @@ Registro só de acréscimo. Formato: `Dxx · data · decisão · porquê`.
   · Correções de modelagem e de fidelidade às fontes. As hipóteses e a matriz (290 células) não mudam.
 - D13 · 2026-10-08 · MLP downstream com **500 épocas fixas, sem early stopping**, no ajuste e no refit. A validação só escolhe hidden × lr × wd, pelo (F1, MCC) de validação e, no empate, pela menor perda de validação. **Substitui o D12(i).** Vale igualmente para `mlp_x`, `gcpal` e `s003_txgcl`; a perda ponderada (`pos_weight`) também é a mesma nos três, para que P1 compare só o pré-treino · Medido nos dados reais (mlp_x, seeds 11 e 23, F1 de validação no threshold 0,5): a parada pela perda de validação, ponderada, parava cedo demais (época 32–44 em 1–10%). A perda volta a subir enquanto a classificação ainda melhora: em 5%, F1 de 0,673–0,681 com a parada pela perda contra 0,862–0,866 com 500 épocas fixas. Parar pelo F1 de validação não serve, porque a validação de 1% tem 7 ilícitas. Precedente: o Elliptic++ (Elmougy & Liu, §4.2) usa 500 épocas fixas; nenhuma fonte do notebook usa 1000 nem para pela perda. Em 100%, 1000 épocas dariam cerca de +0,02 a +0,03 de F1 de validação; fica declarado como limitação da ponta da curva da H1. O GCPAL original usa BCE sem ponderação; essa diferença é declarada.
 
+- D14 · 2026-10-09 · Registro da execução `s003-run-003` e correções de texto, sem mudança de código nem de desenho:
+  - **(i) Takeover.** O lab-b desligou durante o shard 06, sem nenhuma célula publicada. O shard foi rodado inteiro no lab-c com `--takeover`; o `shards/shard-06.json` registra `assigned_to: lab-b` e a máquina real.
+  - **(ii) GPUs (complementa o D11).** As 290 células rodaram em GPUs da série 30: RTX 3060 (lab-a e lab-c, 268 células) e RTX 3080 Ti (lab-b, 22 células do shard 02). Cada célula registra GPU, torch e CUDA.
+  - **(iii) Correção do texto do D10(iii).** Os scores perturbados são calculados com **todos** os nós de teste perturbados; a composição usa o score perturbado só nas ilícitas. Para os métodos com grafo, o score da ilícita já inclui o efeito dos vizinhos perturbados via mensagem, um cenário mais duro para eles do que para o `mlp_x`. A opção de também reportar o cenário "todos perturbados" (como no GCPAL, §5.4.6) foi descartada antes da abertura.
+  - **(iv) Ensaio e abertura.** Antes do unseal, `evaluate` e `report` rodaram sobre uma cópia da execução com rótulos sorteados, sem ler o arquivo selado. A abertura única foi em 2026-10-09.
+  - **(v) Limitação conhecida do `cells.csv`.** As colunas `diag_*` não aparecem, porque o polars infere o esquema nas primeiras 100 linhas e a primeira célula com diagnósticos é a 121ª. Os diagnósticos não dependem de rótulos e estão em cada `cell.json`; serão tabelados a partir dali, junto com precision, recall e yield@5% (descritivos).
+
+  · Documentação do que aconteceu na execução.
+
 ## 8. Estado
 
 - [x] R0 esqueleto, ambiente, hook anti-IP, AGENTS.md (2026-10-07)
@@ -197,8 +206,8 @@ Registro só de acréscimo. Formato: `Dxx · data · decisão · porquê`.
 - [x] Revisão de fidelidade (D12)
 - [x] Smoke no lab-a pós-D12; plano `s003-run-002`, obsoleto pelo D13 antes de rodar
 - [x] D13: MLP com 500 épocas fixas
-- [ ] Smoke no lab-a pós-D13 (recalibrar os custos)
-- [ ] Plan `s003-run-003` (290 células) e aprovação
-- [ ] Run
-- [ ] Evaluate (unseal único) e robustez
-- [ ] Report
+- [x] Smoke no lab-a pós-D13 (recalibrar os custos)
+- [x] Plan `s003-run-003` (290 células) e aprovação
+- [x] Run `s003-run-003`: 290/290 células (2026-10-09)
+- [x] Evaluate (unseal único, 2026-10-09) e robustez
+- [x] Report (`results/s003/s003-run-003/report.md`)
