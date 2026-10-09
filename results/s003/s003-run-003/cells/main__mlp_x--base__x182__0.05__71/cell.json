@@ -1,0 +1,69 @@
+{
+  "cell": "main:mlp_x|base:x182:0.05:71",
+  "family": "main",
+  "method": "mlp_x",
+  "variant": "base",
+  "features": "x182",
+  "fraction": 0.05,
+  "seed": 71,
+  "overrides": {},
+  "threshold": 0.5,
+  "step_thresholds": null,
+  "validation": {
+    "f1_illicit": 0.7619047619047619,
+    "mcc": 0.7382608489559745
+  },
+  "hparams": {
+    "hidden": 128,
+    "lr": 0.0003,
+    "wd": 0.0001,
+    "pos_weight": 7.611510791366906,
+    "epochs": 500,
+    "val_loss": 0.3709869086742401
+  },
+  "budget": {
+    "digest": "30ecb3f70703aa8fa2b98959d2a54f0a47d48a9c7d608dc5bf2fe2cc72d553c4",
+    "fit": 1197,
+    "validation": 300,
+    "fit_illicit": 139,
+    "validation_illicit": 35
+  },
+  "pretrain": null,
+  "diagnostics": null,
+  "arrays": [
+    "dust_1",
+    "dust_2",
+    "dust_3",
+    "noise_0.1",
+    "noise_0.5",
+    "noise_1",
+    "scores"
+  ],
+  "timings": {
+    "fit_s": 3.75,
+    "robustness_s": 0.19,
+    "total_s": 4.03
+  },
+  "device": "cuda",
+  "machine": {
+    "label": "lab-a",
+    "spec": {
+      "gpu": "NVIDIA GeForce RTX 3060",
+      "vram_gib": 11.6,
+      "cpu": "Intel(R) Core(TM) i9-10900KF CPU @ 3.70GHz",
+      "ram_gib": 31.2,
+      "torch": "2.6.0+cu124",
+      "cuda": "12.4"
+    }
+  },
+  "revision": {
+    "commit": "acf7cb3cad411de3e489bd2b72f65411d84cab23",
+    "dirty": false
+  },
+  "code_version": "s003-v2.2",
+  "data_digest": "cd346fb48490f6d0f42fdb9b108d1321aaa57ac9e367c59f9429428c07105fc3",
+  "norm_digest": "ab898a6830236477",
+  "test_order_digest": "bf84f472ec657187d0dd13cd03c5a2baa53d75a8173f5ab84fed5bf4fc60ee64",
+  "cfg_digest": "b5dece20328285fd",
+  "cfg_overrides": {}
+}
