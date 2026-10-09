@@ -1,0 +1,91 @@
+{
+  "cell": "adaptation:s003_txgcl|causal_adapt:x182:0.01:71",
+  "family": "adaptation",
+  "method": "s003_txgcl",
+  "variant": "causal_adapt",
+  "features": "x182",
+  "fraction": 0.01,
+  "seed": 71,
+  "overrides": {
+    "adaptation": "causal"
+  },
+  "threshold": 0.5,
+  "step_thresholds": {
+    "35": 0.5,
+    "36": 0.5,
+    "37": 0.5,
+    "38": 0.5,
+    "39": 0.5,
+    "40": 0.5,
+    "41": 0.5,
+    "42": 0.5,
+    "43": 0.5,
+    "44": 0.5,
+    "45": 0.5,
+    "46": 0.5,
+    "47": 0.5,
+    "48": 0.5,
+    "49": 0.5
+  },
+  "validation": {
+    "f1_illicit": 0.75,
+    "mcc": 0.7197193047267257
+  },
+  "hparams": {
+    "hidden": 64,
+    "lr": 0.0003,
+    "wd": 0.0001,
+    "pos_weight": 7.571428571428571,
+    "epochs": 500,
+    "val_loss": 0.6566243171691895
+  },
+  "budget": {
+    "digest": "829ff6de1e083cecfa9b967568e087c5fbc70fba104d2a98a3e5678747c79f7f",
+    "fit": 240,
+    "validation": 60,
+    "fit_illicit": 28,
+    "validation_illicit": 7
+  },
+  "pretrain": {
+    "key": "ef0c23b8c3eab913f0492a71",
+    "cached": true,
+    "seconds": 103.68,
+    "epochs": 100,
+    "final_loss": 2.709406530155855
+  },
+  "diagnostics": {
+    "alignment": 0.647286057472229,
+    "uniformity": -2.5349574089050293,
+    "effective_rank": 85.02009959154856
+  },
+  "arrays": [
+    "scores"
+  ],
+  "timings": {
+    "fit_s": 3.45,
+    "adaptation_s": 259.05,
+    "total_s": 262.66
+  },
+  "device": "cuda",
+  "machine": {
+    "label": "lab-c",
+    "spec": {
+      "gpu": "NVIDIA GeForce RTX 3060",
+      "vram_gib": 11.6,
+      "cpu": "Intel(R) Core(TM) i9-10900KF CPU @ 3.70GHz",
+      "ram_gib": 31.2,
+      "torch": "2.6.0+cu124",
+      "cuda": "12.4"
+    }
+  },
+  "revision": {
+    "commit": "57dad8a7648244a30fe0e14bd44662c766236da2",
+    "dirty": false
+  },
+  "code_version": "s003-v2.2",
+  "data_digest": "cd346fb48490f6d0f42fdb9b108d1321aaa57ac9e367c59f9429428c07105fc3",
+  "norm_digest": "ab898a6830236477",
+  "test_order_digest": "bf84f472ec657187d0dd13cd03c5a2baa53d75a8173f5ab84fed5bf4fc60ee64",
+  "cfg_digest": "e92fc96c6a7eed31",
+  "cfg_overrides": {}
+}

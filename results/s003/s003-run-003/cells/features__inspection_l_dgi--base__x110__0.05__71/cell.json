@@ -1,0 +1,71 @@
+{
+  "cell": "features:inspection_l_dgi|base:x110:0.05:71",
+  "family": "features",
+  "method": "inspection_l_dgi",
+  "variant": "base",
+  "features": "x110",
+  "fraction": 0.05,
+  "seed": 71,
+  "overrides": {},
+  "threshold": 0.5,
+  "step_thresholds": null,
+  "validation": {
+    "f1_illicit": 0.8135593220338984,
+    "mcc": 0.8114093252900794
+  },
+  "hparams": {
+    "n_estimators": 100
+  },
+  "budget": {
+    "digest": "30ecb3f70703aa8fa2b98959d2a54f0a47d48a9c7d608dc5bf2fe2cc72d553c4",
+    "fit": 1197,
+    "validation": 300,
+    "fit_illicit": 139,
+    "validation_illicit": 35
+  },
+  "pretrain": {
+    "key": "bb730016d7e3ed4be70bb181",
+    "cached": true,
+    "seconds": 67.17,
+    "epochs": 300,
+    "final_loss": 0.00020739957108162344
+  },
+  "diagnostics": {
+    "alignment": 0.5643478631973267,
+    "uniformity": -1.045353651046753,
+    "effective_rank": 24.97165741672445
+  },
+  "arrays": [
+    "dust_1",
+    "dust_2",
+    "dust_3",
+    "scores"
+  ],
+  "timings": {
+    "fit_s": 0.28,
+    "robustness_s": 0.5,
+    "total_s": 1.07
+  },
+  "device": "cuda",
+  "machine": {
+    "label": "lab-c",
+    "spec": {
+      "gpu": "NVIDIA GeForce RTX 3060",
+      "vram_gib": 11.6,
+      "cpu": "Intel(R) Core(TM) i9-10900KF CPU @ 3.70GHz",
+      "ram_gib": 31.2,
+      "torch": "2.6.0+cu124",
+      "cuda": "12.4"
+    }
+  },
+  "revision": {
+    "commit": "57dad8a7648244a30fe0e14bd44662c766236da2",
+    "dirty": false
+  },
+  "code_version": "s003-v2.2",
+  "data_digest": "cd346fb48490f6d0f42fdb9b108d1321aaa57ac9e367c59f9429428c07105fc3",
+  "norm_digest": "ab898a6830236477",
+  "test_order_digest": "bf84f472ec657187d0dd13cd03c5a2baa53d75a8173f5ab84fed5bf4fc60ee64",
+  "cfg_digest": "65a61b3f82ac168b",
+  "cfg_overrides": {}
+}

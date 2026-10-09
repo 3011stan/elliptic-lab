@@ -1,0 +1,74 @@
+{
+  "cell": "representation:s003_txgcl|h_only:x182:0.01:53",
+  "family": "representation",
+  "method": "s003_txgcl",
+  "variant": "h_only",
+  "features": "x182",
+  "fraction": 0.01,
+  "seed": 53,
+  "overrides": {
+    "representation": "h_only"
+  },
+  "threshold": 0.5,
+  "step_thresholds": null,
+  "validation": {
+    "f1_illicit": 0.5263157894736842,
+    "mcc": 0.46725671848604855
+  },
+  "hparams": {
+    "hidden": 64,
+    "lr": 0.0003,
+    "wd": 1e-05,
+    "pos_weight": 7.571428571428571,
+    "epochs": 500,
+    "val_loss": 1.0803767442703247
+  },
+  "budget": {
+    "digest": "3f1485bcf028e6132c8e62521f3d6ea60f727010cb1d2dd05a65b0aee5c30f3e",
+    "fit": 240,
+    "validation": 60,
+    "fit_illicit": 28,
+    "validation_illicit": 7
+  },
+  "pretrain": {
+    "key": "1463e256b782dde6a467e837",
+    "cached": true,
+    "seconds": 104.02,
+    "epochs": 100,
+    "final_loss": 2.8162021601901337
+  },
+  "diagnostics": {
+    "alignment": 0.6376066207885742,
+    "uniformity": -2.4890263080596924,
+    "effective_rank": 84.65324955178365
+  },
+  "arrays": [
+    "scores"
+  ],
+  "timings": {
+    "fit_s": 3.82,
+    "total_s": 3.98
+  },
+  "device": "cuda",
+  "machine": {
+    "label": "lab-c",
+    "spec": {
+      "gpu": "NVIDIA GeForce RTX 3060",
+      "vram_gib": 11.6,
+      "cpu": "Intel(R) Core(TM) i9-10900KF CPU @ 3.70GHz",
+      "ram_gib": 31.2,
+      "torch": "2.6.0+cu124",
+      "cuda": "12.4"
+    }
+  },
+  "revision": {
+    "commit": "57dad8a7648244a30fe0e14bd44662c766236da2",
+    "dirty": false
+  },
+  "code_version": "s003-v2.2",
+  "data_digest": "cd346fb48490f6d0f42fdb9b108d1321aaa57ac9e367c59f9429428c07105fc3",
+  "norm_digest": "ab898a6830236477",
+  "test_order_digest": "bf84f472ec657187d0dd13cd03c5a2baa53d75a8173f5ab84fed5bf4fc60ee64",
+  "cfg_digest": "bfac8b18456137ce",
+  "cfg_overrides": {}
+}
