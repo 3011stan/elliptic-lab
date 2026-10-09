@@ -1,0 +1,21 @@
+{
+  "shard": "02",
+  "machine": {
+    "label": "lab-b",
+    "spec": {
+      "gpu": "NVIDIA GeForce RTX 3080 Ti",
+      "vram_gib": 11.6,
+      "cpu": "Intel(R) Core(TM) i9-10900KF CPU @ 3.70GHz",
+      "ram_gib": 31.2,
+      "torch": "2.6.0+cu124",
+      "cuda": "12.4"
+    }
+  },
+  "assigned_to": "lab-b",
+  "revision": {
+    "commit": "acf7cb3cad411de3e489bd2b72f65411d84cab23",
+    "dirty": false
+  },
+  "finished_at": "2026-10-09T00:58:33.405540+00:00",
+  "seconds": 3552.6
+}

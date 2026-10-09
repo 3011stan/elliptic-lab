@@ -1,0 +1,79 @@
+{
+  "cell": "main:gcpal|base:x182:0.05:23",
+  "family": "main",
+  "method": "gcpal",
+  "variant": "base",
+  "features": "x182",
+  "fraction": 0.05,
+  "seed": 23,
+  "overrides": {},
+  "threshold": 0.5,
+  "step_thresholds": null,
+  "validation": {
+    "f1_illicit": 0.8529411764705882,
+    "mcc": 0.8346217235481724
+  },
+  "hparams": {
+    "hidden": 64,
+    "lr": 0.0003,
+    "wd": 0.0001,
+    "pos_weight": 7.611510791366906,
+    "epochs": 500,
+    "val_loss": 0.8280947804450989
+  },
+  "budget": {
+    "digest": "6c28cfab3b4ab4f0f7b5924f6ca1326ea2e90dac1aa51f0f3d4bbe964dbbb73b",
+    "fit": 1197,
+    "validation": 300,
+    "fit_illicit": 139,
+    "validation_illicit": 35
+  },
+  "pretrain": {
+    "key": "c72d6a0801629cd0234e4b1c",
+    "cached": true,
+    "seconds": 526.05,
+    "epochs": 100,
+    "final_loss": 1.4111529238083784
+  },
+  "diagnostics": {
+    "alignment": 0.6843750476837158,
+    "uniformity": -2.4167304039001465,
+    "effective_rank": 84.21709220872746
+  },
+  "arrays": [
+    "dust_1",
+    "dust_2",
+    "dust_3",
+    "noise_0.1",
+    "noise_0.5",
+    "noise_1",
+    "scores"
+  ],
+  "timings": {
+    "fit_s": 3.71,
+    "robustness_s": 0.23,
+    "total_s": 4.12
+  },
+  "device": "cuda",
+  "machine": {
+    "label": "lab-b",
+    "spec": {
+      "gpu": "NVIDIA GeForce RTX 3080 Ti",
+      "vram_gib": 11.6,
+      "cpu": "Intel(R) Core(TM) i9-10900KF CPU @ 3.70GHz",
+      "ram_gib": 31.2,
+      "torch": "2.6.0+cu124",
+      "cuda": "12.4"
+    }
+  },
+  "revision": {
+    "commit": "acf7cb3cad411de3e489bd2b72f65411d84cab23",
+    "dirty": false
+  },
+  "code_version": "s003-v2.2",
+  "data_digest": "cd346fb48490f6d0f42fdb9b108d1321aaa57ac9e367c59f9429428c07105fc3",
+  "norm_digest": "ab898a6830236477",
+  "test_order_digest": "bf84f472ec657187d0dd13cd03c5a2baa53d75a8173f5ab84fed5bf4fc60ee64",
+  "cfg_digest": "b5dece20328285fd",
+  "cfg_overrides": {}
+}
