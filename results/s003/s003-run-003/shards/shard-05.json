@@ -1,0 +1,21 @@
+{
+  "shard": "05",
+  "machine": {
+    "label": "lab-a",
+    "spec": {
+      "gpu": "NVIDIA GeForce RTX 3060",
+      "vram_gib": 11.6,
+      "cpu": "Intel(R) Core(TM) i9-10900KF CPU @ 3.70GHz",
+      "ram_gib": 31.2,
+      "torch": "2.6.0+cu124",
+      "cuda": "12.4"
+    }
+  },
+  "assigned_to": "lab-a",
+  "revision": {
+    "commit": "12609aa3d7cfdbb564ca5c033451922198379033",
+    "dirty": false
+  },
+  "finished_at": "2026-10-09T03:57:15.208227+00:00",
+  "seconds": 3794.3
+}
