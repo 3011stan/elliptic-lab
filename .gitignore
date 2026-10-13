@@ -16,3 +16,6 @@ __pycache__/
 # Inventário local de máquinas (pode conter IPs).
 machines.local.yaml
 *.egg-info/
+
+# local notes (never versioned, see AGENTS.md)
+notes-local/
