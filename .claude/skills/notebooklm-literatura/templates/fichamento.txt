@@ -1,0 +1,18 @@
+Preencha a ficha abaixo sobre a fonte selecionada.
+
+1. Pergunta de pesquisa e contribuições principais, como os autores as declaram.
+2. Dataset(s): Elliptic, Elliptic++ ou outros. Quais atributos são usados (os 166, os 94 locais, os aumentados, outros)?
+3. Split dos dados:
+   - É aleatório, estratificado ou temporal?
+   - Quais passos de tempo ficam em treino, validação e teste?
+   - O cenário é transdutivo ou indutivo? Ou seja, nós de teste ou suas arestas aparecem no treino, na passagem de mensagens, no pré-treino ou na normalização?
+4. Orçamento de rótulos: há frações reduzidas (por exemplo, 1%, 5%, 10%)? Como são amostradas?
+5. Modelos comparados, incluindo pré-treino auto-supervisionado ou contrastivo e baselines de árvore (random forest, XGBoost).
+6. Seleção de modelo:
+   - Como os hiperparâmetros são escolhidos?
+   - O teste é usado na seleção?
+   - Há candidatos declarados antes?
+7. Estatística: número de seeds ou execuções, intervalos de confiança, testes estatísticos e correção para comparações múltiplas.
+8. Disponibilidade de código e dados.
+9. Resultados quantitativos principais (métrica, valor, modelo), em especial o F1 da classe ilícita.
+10. Limitações declaradas.

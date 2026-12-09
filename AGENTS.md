@@ -29,6 +29,7 @@
 | Shards, máquinas, roteiro, git | `src/elab/runner/plan.py`, `docs/lab.md` |
 | Robustez (H5) | `src/elab/robustness.py` |
 | Avaliação e estatística | `src/elab/{evaluate,metrics,report,stats}.py` |
+| Consultar a literatura primária (NotebookLM) | skill `.claude/skills/notebooklm-literatura/` + `docs/skill-notebooklm.md` |
 
 ## Comandos
 

@@ -1,0 +1,8 @@
+Queremos saber se alguma das fontes selecionadas já trata do ponto abaixo. Para cada pergunta:
+- liste TODAS as fontes que tratam do ponto, com o trecho e a seção;
+- se nenhuma trata, escreva exatamente "nenhuma fonte trata" e nada mais;
+- não conte como evidência uma menção em trabalhos futuros ou uma afirmação sem experimento. Ponha essas menções numa lista separada.
+
+1. Alguma fonte mede <X> (com número, e não só menciona)?
+2. Alguma fonte compara <A> com <B> sob <protocolo>?
+3. Alguma fonte declara <limitação> como problema em aberto?

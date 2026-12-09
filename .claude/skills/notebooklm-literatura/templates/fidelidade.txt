@@ -1,0 +1,12 @@
+Comparamos a nossa implementação de <MÉTODO> com a descrição da fonte. Para cada item abaixo:
+- diga o valor ou procedimento que a fonte descreve PARA O DATASET <DATASET>, com seção, equação, tabela ou figura;
+- diga se o valor é específico desse dataset ou geral;
+- se a fonte não informa o item, escreva "não relatado".
+
+Nossa implementação atual entre colchetes:
+1. <hiperparâmetro 1> [nosso valor]
+2. <hiperparâmetro 2> [nosso valor]
+3. Construção da visão / da corrupção / dos negativos: <descreva> [nosso procedimento]
+4. Arquitetura do encoder: camadas, dimensão, normalização [nosso procedimento]
+5. Classificador final e critério de parada [nosso procedimento]
+6. Threshold de decisão [nosso valor]
