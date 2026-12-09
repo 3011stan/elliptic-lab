@@ -218,3 +218,19 @@ como se o teste estivesse intocado.
 | 5. Rigor | Critério de aceite definido antes; invariantes testadas; decisões registradas (SPEC §7) |
 | 6. Design como busca | Ciclos anteriores (S000–S002) e a volta às atividades 1–2 após o S003 |
 | 7. Comunicação | SPEC, relatórios, este documento e o artigo |
+
+## Declaração de uso de IA
+
+- **Ferramenta:** Claude Code (Anthropic), modelo Claude Opus 5.5 (`claude-opus-5-5`).
+- **O que foi gerado:** o texto deste documento. A IA leu e organizou o conteúdo
+  de `experiments/s003/SPEC.md` e `results/s003/s003-run-003/report.md` e
+  `descriptive.md`.
+- **Como foi verificado:**
+  - todos os números foram copiados desses arquivos, sem cálculo novo;
+  - o mapeamento DSR foi revisado pelo pesquisador antes da entrega;
+  - o teste `tests/test_no_private_info.py` confirmou que não há IPs nem nomes de
+    máquinas.
+- **Código do estudo:** o desenho do S003 é do pesquisador. O código em `src/elab/`
+  também foi desenvolvido com o Claude Code, com o pesquisador definindo e
+  revisando a SPEC. As invariantes da SPEC §6 são verificadas por testes
+  automatizados.
